@@ -72,15 +72,13 @@
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{subcaption}
-\newtheorem*{remark}{Remarque}
-\newtheorem*{theorem}{Théorème}
+\newtheorem*{remark}{Remark}
+\newtheorem*{theorem}{Theorem}
 \newtheorem*{proposition}{Proposition}
-\newtheorem*{definition}{Définition}
-\renewcommand{\contentsname}{Table des matières}
-\renewcommand{\refname}{Références}
+\newtheorem*{definition}{Definition}
 \DeclareMathOperator*{\argmin}{argmin}
 
-% Configuration de la géométrie de la page
+% Page geometry
 \geometry{
 	a4paper,
 	top=2.5cm,
@@ -89,19 +87,19 @@
 	right=2.5cm
 }
 
-% Configuration des hyperliens
+% Hyperlinks
 \hypersetup{
 	colorlinks=true,
 	linkcolor=blue,
 	filecolor=magenta,
 	urlcolor=cyan,
-	pdftitle={Rapport « Transport optimal »},
+	pdftitle={Optimal Transport},
 	pdfauthor={Bastien Poitevin},
-	pdfsubject={Transport optimal par tranches appliqué au transfert de couleurs},
-	pdfkeywords={transport optimal, Wasserstein par tranches, transfert de couleurs}
+	pdfsubject={Sliced optimal transport applied to color transfer},
+	pdfkeywords={optimal transport, sliced Wasserstein, color transfer}
 }
 
-% Configuration des en-têtes et pieds de page
+% Headers and footers
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\leftmark}
@@ -109,7 +107,7 @@
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0.4pt}
 
-% Pour les pages de début de chapitre
+% For chapter opening pages
 \fancypagestyle{plain}{
 	\fancyhf{}
 	\fancyfoot[C]{\thepage}
@@ -117,7 +115,7 @@
 	\renewcommand{\footrulewidth}{0.4pt}
 }
 
-% Définition d'un espacement de 1,5 entre les lignes
+% One-and-a-half line spacing
 \onehalfspacing
 
 \ifLuaTeX
@@ -144,11 +142,11 @@
 			
 			\vspace{0.5cm}
 			\LARGE
-			\textbf{Rapport « Transport optimal »}
+			\textbf{Optimal Transport}
 			
 			
 			
-			\text{Rédigé par Bastien Poitevin}
+			\text{Report by Bastien Poitevin}
 			
 			\vspace{12cm}
 			
@@ -165,14 +163,14 @@
 		\end{center}
 	\end{titlepage}
 	
-	% Cette commande réinitialise la numérotation des pages après la page de titre
+	% Reset the page numbering after the title page
 	\pagenumbering{roman}
 	\setcounter{page}{1}
 	
-	% Saut de page après la table des matières
+	% Page break after the table of contents
 	\clearpage
 	
-	% Commence la numérotation arabe après la table des matières
+	% Start Arabic numbering after the table of contents
 	\pagenumbering{arabic}
 	\setcounter{page}{0}
 	
@@ -186,425 +184,416 @@
 	
 	
 	\section{Introduction}
-	
-	Le transport optimal est un outil mathématique qui permet de transformer une distribution de masse en une autre en minimisant un coût. Formulé initialement par Monge au XVIIIe siècle, puis généralisé par Kantorovich au XXe siècle, ce cadre permet de mesurer et de réaliser des déformations optimales entre des distributions.
-	
-	Ce document vise d'abord à présenter les fondements théoriques du transport optimal, puis à montrer son application concrète au transfert de couleurs d'images. Les parties 2 et 3 suivent de près \citet{COTFNT}.En modélisant les histogrammes de couleurs comme des mesures discrètes, nous utilisons une méthode efficace dite « par tranches » (sliced optimal transport) pour effectuer cette transformation. L'approche combine la théorie du transport optimal avec un algorithme de descente de gradient stochastique, offrant une solution numérique pratique à un problème visuel complexe.
-	
-	\section{Fondements théoriques du transport optimal}
-	
-	\subsection{Problème de Monge}
-	
-	\quad Le problème du transport optimal a été formulé pour la première fois en 1781 par le mathématicien français Gaspard Monge, dans son Mémoire sur la théorie des déblais et des remblais, présenté à l’Académie des Sciences.
-	Dans ce travail, il étudie la question du déplacement d’une quantité de terre (les « déblais ») vers un espace à combler (les « remblais »).
-	En supposant un coût proportionnel à la masse transportée et à la distance parcourue, il remarque que tous les déplacements envisageables n’entraînent pas le même coût total. Monge émet alors l’idée qu’il existe parmi eux un transport minimisant ce coût, qu’il nomme transport optimal.
-	
-	\paragraph{Cadre mathématique.}
-	Soient $(X, \mathcal{A}, \mu)$ et $(Y, \mathcal{B}, \nu)$ deux espaces mesurés, et $c : X \times Y \to \mathbb{R}_+$ une fonction de coût. 
-	Physiquement, $\mu$ représente la distribution initiale de masse sur $X$, $\nu$ la distribution cible sur $Y$, et $c(x,y)$ le coût pour transporter toute la masse située en $x \in X$ en un unique $y \in Y$.
-	
-	La formulation originale de Monge cherche une application déterministe $T : X \to Y$ qui envoie toute la masse située en $x$ vers l'unique point $T(x)$. 
-	Une telle application doit satisfaire la contrainte de conservation de la masse.
-	
-	\begin{definition}[Mesure image (push-forward)]
-		Soit $T : X \to Y$ une application mesurable. La mesure image $T_{\#}\mu$ sur $Y$ est définie par :
+
+	Optimal transport is a mathematical tool for transforming one mass distribution into another while minimizing a cost. First formulated by Monge in the 18th century, then generalized by Kantorovich in the 20th century, this framework makes it possible to measure and to carry out optimal deformations between distributions.
+
+	This document first presents the theoretical foundations of optimal transport, then shows their concrete application to color transfer between images. Sections 2 and 3 are based on \citet{COTFNT}. By modeling color histograms as discrete measures, we use an efficient method called sliced optimal transport to perform this transformation. The approach combines optimal transport theory with a stochastic gradient descent algorithm, which gives a practical numerical solution to a complex visual problem.
+
+	\section{Theoretical foundations of optimal transport}
+
+	\subsection{The Monge problem}
+
+	\quad The optimal transport problem was first formulated in 1781 by the French mathematician Gaspard Monge, in his \emph{Mémoire sur la théorie des déblais et des remblais}, presented to the Académie des Sciences.
+	In this work, he studies how to move a quantity of earth (the \emph{déblais}) to a space to be filled (the \emph{remblais}).
+	Assuming a cost proportional to the transported mass and to the distance traveled, he observes that the possible displacements do not all have the same total cost. Monge then suggests that among them there is one transport that minimizes this cost, which he calls the optimal transport.
+
+	\paragraph{Mathematical framework.}
+	Let $(X, \mathcal{A}, \mu)$ and $(Y, \mathcal{B}, \nu)$ be two measure spaces, and $c : X \times Y \to \mathbb{R}_+$ a cost function.
+	Physically, $\mu$ represents the initial distribution of mass on $X$, $\nu$ the target distribution on $Y$, and $c(x,y)$ the cost of transporting all the mass located at $x \in X$ to a single point $y \in Y$.
+
+	Monge's original formulation looks for a deterministic map $T : X \to Y$ that sends all the mass located at $x$ to the single point $T(x)$.
+	Such a map must satisfy the mass conservation constraint.
+
+	\begin{definition}[Push-forward measure]
+		Let $T : X \to Y$ be a measurable map. The push-forward measure $T_{\#}\mu$ on $Y$ is defined by
 		\[
 		\forall B \in \mathcal{B}, \quad (T_{\#}\mu)(B) = \mu(T^{-1}(B)) = \mu(\{x \in X : T(x) \in B\}).
 		\]
 	\end{definition}
-	
-	\begin{definition}[Problème de Monge]
-		Trouver une application mesurable $T : X \to Y$ réalisant
+
+	\begin{definition}[Monge problem]
+		Find a measurable map $T : X \to Y$ achieving
 		\[
 		\inf_{\substack{T : X \to Y \\ T_{\#}\mu = \nu}} \int_X c(x, T(x)) \, d\mu(x).
 		\tag{M}
 		\label{eq:Monge}
 		\]
-		Les applications $T$ vérifiant $T_{\#}\mu = \nu$ sont appelées applications de transport admissibles.
+		The maps $T$ satisfying $T_{\#}\mu = \nu$ are called admissible transport maps.
 	\end{definition}
-	
-	Néanmoins, le problème ainsi posé n'admet pas, a priori, de solution. En effet, il faut s'assurer qu'il existe des applications de transport, ce qui est faux en général : il suffit que $\mu$ soit une masse de Dirac et $\nu$ une mesure atomique dont le support est de cardinal au moins 2 pour que de telles applications de transport n'existent pas. Ceci conduit à une autre formulation, distincte, du problème du transport optimal que nous traiterons dans la prochaine partie sur Kantorovich.
-	
-	\paragraph{Cas discret et problème d'affectation.}
-	
-	Lorsque les mesures sont atomiques :
+
+	However, the problem stated this way has, a priori, no solution. Indeed, admissible transport maps must first exist, which is false in general. For instance, if $\mu$ is a Dirac mass and $\nu$ an atomic measure whose support has at least two points, no such map exists. This leads to another, distinct formulation of the optimal transport problem, which we present in the next subsection on Kantorovich.
+
+	\paragraph{Discrete case and assignment problem.}
+
+	When the measures are atomic,
 	\[
 	\mu = \sum_{i=1}^n a_i \delta_{x_i}, \quad \nu = \sum_{j=1}^m b_j \delta_{y_j},
 	\tag{D}
 	\label{eq:D}
 	\]
-	avec $a_i, b_j > 0$ et $\sum_i a_i = \sum_j b_j = 1$, le problème de Monge devient un problème d'affectation discrète.
-	
+	with $a_i, b_j > 0$ and $\sum_i a_i = \sum_j b_j = 1$, the Monge problem becomes a discrete assignment problem.
+
 	\begin{figure}
-		\centering		
+		\centering
 		\includegraphics[width=0.5\textwidth]{figmongepb.png}
-		\caption{Illustration du problème de Monge : chaque point source (rouge) est envoyé sur un unique point cible (bleu).}
+		\caption{Illustration of the Monge problem: each source point (red) is sent to a single target point (blue).}
 		\label{fig:monge}
 	\end{figure}
-	
-	Le problème consiste à trouver $T : \{x_1,\dots,x_n\} \to \{y_1,\dots,y_m\}$ vérifiant :
+
+	The problem is to find $T : \{x_1,\dots,x_n\} \to \{y_1,\dots,y_m\}$ satisfying
 	\[
 	\forall j \in [\![1,m]\!], \quad b_j = \sum_{i : T(x_i) = y_j} a_i,
 	\]
-	et minimisant :
+	and minimizing
 	\[
 	\sum_{i=1}^n c(x_i, T(x_i)).
 	\]
-	
+
 	\begin{remark}
-		$T$ peut être encodée par $\sigma : [\![1,n]\!] \to [\![1,m]\!]$ avec $T(x_i) = y_{\sigma(i)}$, 
-		sous la contrainte que $T_{\#}\mu = \nu$, c'est-à-dire :
+		The map $T$ can be encoded by indices $\sigma : [\![1,n]\!] \to [\![1,m]\!]$ with $T(x_i) = y_{\sigma(i)}$.
+		The constraint $T_{\#}\mu = \nu$ then reads
 		\[
 		\forall j \in [\![1,m]\!], \quad \sum_{i \in \sigma^{-1}(j)} a_i = b_j.
 		\]
-		\begin{itemize}		
-			\item Lorsque $n = m$ et $a_i = b_j = 1/n$, la contrainte force $\sigma$ à être une bijection (permutation).
-			Dans ce cas, le problème se réduit à :
+		\begin{itemize}
+			\item If $n = m$ and $a_i = b_j = 1/n$, this constraint makes $\sigma$ a bijection, that is, a permutation.
+			The problem then reduces to
 			\[
 			\min_{\sigma \in \mathfrak{S}_n} \frac{1}{n} \sum_{i=1}^n c(x_i, y_{\sigma(i)}),
 			\]
-			où $\mathfrak{S}_n$ est l'ensemble des $n!$ permutations.
-			
-			\item Pour $n = 70$, cela fait environ $10^{100}$ possibilités.
-			
-			\item Lorsque $n \neq m$, une application de Monge peut ne pas exister (par exemple si $n < m$) \citep{COTFNT}.
+			where $\mathfrak{S}_n$ is the set of the $n!$ permutations.
+
+			\item For $n = 70$, this amounts to about $10^{100}$ possible permutations.
+
+			\item If $n \neq m$, a Monge map may not exist, for instance when $n < m$ \citep{COTFNT}.
 		\end{itemize}
 	\end{remark}
-	
-	Ces limitations (non-existence fréquente des solutions et complexité combinatoire) 
-	ont conduit Kantorovich à proposer en 1942 une reformulation radicalement différente. 
-	Au lieu de chercher une application déterministe $T : X \to Y$, 
-	il propose de chercher un couplage probabiliste $\gamma$ sur $X \times Y$, 
-	permettant de fractionner la masse et garantissant toujours l'existence d'une solution.
-	
-	Historiquement, l'Académie des Sciences avait offert un prix pour la résolution du problème de Monge. 
-	C'est avec la formulation de Kantorovich (qui lui valut le prix Nobel d'économie en 1975) 
-	qu'une solution mathématiquement satisfaisante fut finalement obtenue.
-	
-	\subsection{Reformulation Kantorovich}
-	L'idée fondamentale de \citet{kantorovich1942} consiste à assouplir la nature déterministe du transport, à savoir le fait qu'un point source $x_i$ ne peut être assigné qu'à un seul autre point ou emplacement $y_{\sigma_i}$ ou $T(x_i)$. Kantorovich propose plutôt que la masse en tout point $x_i$ puisse être potentiellement répartie entre plusieurs emplacements. Il s'écarte ainsi de l'idée que le transport de masse doit être déterministe pour envisager à la place un transport probabiliste, ce qui permet ce que l'on appelle aujourd'hui le fractionnement de la masse d'une source vers plusieurs cibles. 
-	
-	\paragraph*{Cadre discret.}
-	Cette flexibilité est encodée en utilisant, au lieu d'une permutation $\sigma$ ou d'une application $T$, une matrice de couplage $P \in \mathbb{R}_+^{n\times m}$, où $P_{i,j}$ décrit la quantité de masse circulant de la case $i$ vers la case $j$, ou de la masse située en $x_i$ vers $y_j$ dans le formalisme des mesures discrètes \eqref{eq:D}. 
-	
-	\begin{definition}[Couplages discrets admissibles]
-		Les couplages admissibles admettent une caractérisation bien plus simple que les applications de Monge,
-		
+
+	These limitations (frequent non-existence of solutions and combinatorial complexity)
+	led Kantorovich to propose, in 1942, a radically different reformulation.
+	Instead of a deterministic map $T : X \to Y$,
+	he looks for a probabilistic coupling $\gamma$ on $X \times Y$,
+	which allows mass to be split and always guarantees the existence of a solution.
+
+	Historically, the Académie des Sciences had offered a prize for solving the Monge problem.
+	It was with Kantorovich's formulation (which earned him the Nobel Prize in Economics in 1975)
+	that a mathematically satisfactory solution was finally obtained.
+
+	\subsection{Kantorovich's reformulation}
+	\citet{kantorovich1942} drops the requirement that transport be deterministic, namely that a source point $x_i$ can only be sent to a single location $y_{\sigma_i}$ or $T(x_i)$. Instead, the mass at any point $x_i$ may be distributed over several locations. Transport becomes probabilistic, and the mass of one source can be divided among several targets. This is what is now called mass splitting.
+
+	\paragraph*{Discrete setting.}
+	This flexibility is represented by a coupling matrix $P \in \mathbb{R}_+^{n\times m}$, which replaces the permutation $\sigma$ or the map $T$. The entry $P_{i,j}$ is the amount of mass moved from bin $i$ to bin $j$, or, for the discrete measures \eqref{eq:D}, from $x_i$ to $y_j$.
+
+	\begin{definition}[Admissible discrete couplings]
+		The set of admissible couplings is much simpler to describe than the set of Monge maps. It is
+
 		\[
-		U(a,b) \stackrel{\text{déf.}}{=} 
-		\left\{ 
-		P \in \mathbb{R}_+^{n\times m} : P\mathbf{1}_m = a \text{ et }
+		U(a,b) \stackrel{\text{def.}}{=}
+		\left\{
+		P \in \mathbb{R}_+^{n\times m} : P\mathbf{1}_m = a \text{ and }
 		P^T \mathbf{1}_n = b
 		\right\}
 		\]
-		
-		où nous avons utilisé la notation matricielle-vectorielle suivante des contraintes marginales :
-		
+
+		where the marginal constraints are written with the matrix-vector notation
+
 		\[
 		P\mathbf{1}_m = \left(\sum_j P_{i,j}\right)_{i} \in \mathbb{R}^n
-		\quad \text{et} \quad
+		\quad \text{and} \quad
 		P^T \mathbf{1}_n = \left(\sum_i P_{i,j}\right)_{j} \in \mathbb{R}^m.
 		\]
 	\end{definition}
-	
+
 	\begin{figure}
 		\centering
 		\begin{subfigure}{0.48\textwidth}
 			\centering
 			\includegraphics[width=\linewidth]{figKanto1point.png}
-			\caption{Fractionnement de masse : la masse du point rouge peut cette fois-ci être répartie vers un ou plusieurs points.}
+			\caption{Mass splitting: the mass of the red point can now be divided among one or several points.}
 			\label{fig:sub1}
 		\end{subfigure}
 		\hfill
 		\begin{subfigure}{0.48\textwidth}
 			\centering
 			\includegraphics[width=\linewidth]{figKanto2grille.png}
-			\caption{Matrice de couplage $P \in U(a,b)$ : chaque ligne somme à $a_i$, chaque colonne à $b_j$.}
+			\caption{Coupling matrix $P \in U(a,b)$: each row $i$ sums to $a_i$ and each column $j$ to $b_j$.}
 			\label{fig:sub2}
 		\end{subfigure}
-		\caption{Illustration du problème de Kantorovich. 
-			\textbf{(a)} Transport probabiliste autorisant le fractionnement.
-			\textbf{(b)} Représentation discrète par une matrice de couplage.}
+		\caption{Illustration of the Kantorovich problem.
+			\textbf{(a)} Probabilistic transport allowing mass splitting.
+			\textbf{(b)} Discrete representation by a coupling matrix.}
 		\label{fig:two_images}
 	\end{figure}
-	\paragraph*{Problème de Kantorovich} 
-	Déterminer $P$, matrice de couplage telle que :
+	\paragraph*{Kantorovich problem}
+	Find a coupling matrix $P$ achieving
 	\begin{equation}
-		L_C(a, b) \overset{\text{déf}}{=} \min_{P \in U(a,b)} \langle C, P \rangle = \min_{P \in U(a,b)} \sum_{i,j} C_{i,j} P_{i,j} = \min_{P \in U(a,b)} \sum_{i,j} d(x_i, y_j)^p P_{i,j}
+		L_C(a, b) \overset{\text{def.}}{=} \min_{P \in U(a,b)} \langle C, P \rangle = \min_{P \in U(a,b)} \sum_{i,j} C_{i,j} P_{i,j} = \min_{P \in U(a,b)} \sum_{i,j} d(x_i, y_j)^p P_{i,j}
 		\tag{Kd}
 		\label{eq:KantoDiscret}
 	\end{equation}
 
-		
-	
-	
-	\paragraph{Cadre général}
-	\begin{definition}[Plans de transport admissibles]
-	Soient $(X, \mathcal{A})$ et $(Y, \mathcal{B})$ deux espaces mesurables, et soient $\mu \in \mathcal{M}(X)$, $\nu \in \mathcal{M}(Y)$ deux mesures. On définit l'ensemble des plans de transport admissibles par :
+	\paragraph{General setting}
+	\begin{definition}[Admissible transport plans]
+	Let $(X, \mathcal{A})$ and $(Y, \mathcal{B})$ be two measurable spaces, and let $\mu \in \mathcal{M}(X)$, $\nu \in \mathcal{M}(Y)$ be two measures. The set of admissible transport plans is defined by
 	\[
-	\Pi(\mu, \nu) \coloneqq \left\{ \pi \in \mathcal{M}(X \times Y) \mid \pi(A \times Y) = \mu(A) \text{ et } \pi(X \times B) = \nu(B) \right\},
+	\Pi(\mu, \nu) \coloneqq \left\{ \pi \in \mathcal{M}(X \times Y) \mid \pi(A \times Y) = \mu(A) \text{ and } \pi(X \times B) = \nu(B) \right\},
 	\]
-	où $A \in \mathcal{A}$, $B \in \mathcal{B}$, et $\mathcal{M}(X)$ désigne l'espace des mesures sur $X$.
-	\end{definition}	
-	
-	\paragraph*{Problème de Kantorovich} 
-	De manière générale, il s'agit de déterminer une mesure $\gamma$ sur $X \times Y$ réalisant :
+	where $A \in \mathcal{A}$, $B \in \mathcal{B}$, and $\mathcal{M}(X)$ denotes the space of measures on $X$.
+	\end{definition}
+
+	\paragraph*{Kantorovich problem}
+	In general, the problem is to find a measure $\gamma$ on $X \times Y$ achieving
 	\[
-	\inf_{\gamma \in \Pi(\mu,\nu)} \int_{X \times Y} c(x,y) \, d\gamma(x,y).
+	\inf_{\gamma \in \Pi(\mu,\nu)} \int_{X \times Y} c(x,y) \, d\gamma(x,y),
 	\]
-	où $c$ est le coût de transport. On peut encore prendre $c$ comme la distance entre $x$ et $y$ en toute généralité.
-	
-	Pour le coût quadratique $c(x, y) = \|x - y\|^2$, le problème de transport optimal admet une structure particulière qui permet d'obtenir des résultats d'existence et d'unicité.
-	
-	\subsubsection{Solution de Brenier pour le coût quadratique}
-	
-	Le résultat fondamental, dû à Yann Brenier (1991), s'énonce ainsi :
-	
+	where $c$ is the transport cost. In full generality, $c$ can again be taken as the distance between $x$ and $y$.
+
+	For the quadratic cost $c(x, y) = \|x - y\|^2$, the optimal transport problem has a particular structure that yields existence and uniqueness results.
+
+	\subsubsection{Brenier's solution for the quadratic cost}
+
+	The fundamental result, due to Yann Brenier (1991), is the following.
+
 	\begin{theorem}[\citealp{brenier1991}]
-		Soient $\mu_0$ et $\mu_1$ deux mesures de probabilité sur $\mathbb{R}^d$ 
-		avec des seconds moments finis, telles que $\mu_0$ est absolument continue par rapport à la mesure de Lebesgue (noté $\mu_0 \ll \mathcal{L}^d$). Alors :
-		
+		Let $\mu_0$ and $\mu_1$ be two probability measures on $\mathbb{R}^d$
+		with finite second moments, such that $\mu_0$ is absolutely continuous with respect to the Lebesgue measure (denoted $\mu_0 \ll \mathcal{L}^d$). Then
+
 		\begin{enumerate}
-			\item Il existe une unique fonction convexe $\psi : \mathbb{R}^d \to \mathbb{R} \cup \{+\infty\}$ telle que le transport optimal $T$ du problème de Monge soit donné par :
+			\item There exists a unique convex function $\psi : \mathbb{R}^d \to \mathbb{R} \cup \{+\infty\}$ such that the optimal transport map $T$ of the Monge problem is given by
 			\[
-			T(x) = \nabla \psi(x) \quad \text{pour $\mu_0$-presque tout } x \in \mathbb{R}^d.
+			T(x) = \nabla \psi(x) \quad \text{for $\mu_0$-almost every } x \in \mathbb{R}^d.
 			\]
-			
-			\item Cette application $T$ satisfait la contrainte de transport :
+
+			\item This map $T$ satisfies the transport constraint
 			\[
 			T_{\#}\mu_0 = \mu_1,
 			\]
-			ce qui signifie que pour tout ensemble mesurable $A \subset \mathbb{R}^d$,
+			which means that for every measurable set $A \subset \mathbb{R}^d$,
 			\[
 			\mu_1(A) = \mu_0(T^{-1}(A)).
 			\]
-			
-			\item Le plan de transport optimal $\gamma$ dans la formulation de Kantorovich est concentré sur le graphe de $T$:
+
+			\item The optimal transport plan $\gamma$ of the Kantorovich formulation is concentrated on the graph of $T$,
 			\[
 			\gamma = (\mathrm{Id}, T)_{\#}\mu_0,
 			\]
-			c'est-à-dire que pour tous ensembles mesurables boréliens $A, B \subset \mathbb{R}^d$,
+			that is, for all Borel sets $A, B \subset \mathbb{R}^d$,
 			\[
 			\gamma(A \times B) = \mu_0(\{A \cap T^{-1}(B)\}) = \mu_0(\{x \in A : T(x) \in B\}).
 			\]
 		\end{enumerate}
 	\end{theorem}
-	
-	\subsection{Distance de Wasserstein}
-	
-	Nous nous intéressons au cas des mesures atomiques sur des espaces vectoriels de dimension finie. Dans toute la suite, on fixe un $d \in \mathbb{N}$ et considère deux mesures $\mu$ et $\nu$ atomiques sur $\mathbb{R}^d$ (définies comme dans \eqref{eq:D}) de supports respectifs $X = \{x_1, \dots, x_n\}$ et $Y = \{y_1, \dots, y_m\}$, et de même masse finie. On note $a_i$ les masses affectées aux $x_i$ et $b_j$ les masses affectées aux $y_j$.
-	
-	\begin{definition}[Distance de Wasserstein]
-		Soit $(\mathcal{X}, d)$ un espace métrique et $p \geq 1$. Pour deux mesures de probabilité $\mu, \nu$ sur $\mathcal{X}$, on définit :
-		\begin{align*}
-			W_p(\mu, \nu) 
-			&=\left( \inf_{\gamma \in \Pi(\mu,\nu)} \int_{\mathcal{X} \times \mathcal{X}} d(x,y)^p \, d\gamma(x,y) \right)^{1/p}\\
-			&=\left( \min_{P \in U(a,b)} \sum_{i,j} d(x_i, y_j)^p P_{i,j} \right)^{\frac{1}{p}} \text{  (en particulier dans le cas discret)}
-		\end{align*}
-		
-		Dans les applications numériques, on utilise généralement $p = 1 \text{ ou } 2$.
-	\end{definition}
-	
 
-	
+	\subsection{Wasserstein distance}
+
+	We consider atomic measures on finite-dimensional vector spaces. From now on, we fix $d \in \mathbb{N}$ and consider two atomic measures $\mu$ and $\nu$ on $\mathbb{R}^d$ (defined as in \eqref{eq:D}) with respective supports $X = \{x_1, \dots, x_n\}$ and $Y = \{y_1, \dots, y_m\}$ and the same finite mass. We denote by $a_i$ the masses at the points $x_i$ and by $b_j$ the masses at the points $y_j$.
+
+	\begin{definition}[Wasserstein distance]
+		Let $(\mathcal{X}, d)$ be a metric space and $p \geq 1$. For two probability measures $\mu, \nu$ on $\mathcal{X}$, we define
+		\begin{align*}
+			W_p(\mu, \nu)
+			&=\left( \inf_{\gamma \in \Pi(\mu,\nu)} \int_{\mathcal{X} \times \mathcal{X}} d(x,y)^p \, d\gamma(x,y) \right)^{1/p}\\
+			&=\left( \min_{P \in U(a,b)} \sum_{i,j} d(x_i, y_j)^p P_{i,j} \right)^{\frac{1}{p}} \text{  (in particular in the discrete case)}
+		\end{align*}
+
+		In numerical applications, one usually takes $p = 1$ or $p = 2$.
+	\end{definition}
+
 	\begin{remark}
-		Une mesure positive $\gamma \in \Pi(\mu, \nu)$ n'est autre que la donnée des masses $\gamma_{i,j}$ affectées aux points $(x_i, y_j)$. Autrement dit, on peut la représenter comme une matrice $\Gamma = (\gamma_{i,j}) \in \mathcal{M}_{n,m}(\mathbb{R}_+)$, et les contraintes marginales deviennent :
+		A positive measure $\gamma \in \Pi(\mu, \nu)$ is entirely described by the masses $\gamma_{i,j}$ assigned to the points $(x_i, y_j)$. In other words, it can be represented by a matrix $\Gamma = (\gamma_{i,j}) \in \mathcal{M}_{n,m}(\mathbb{R}_+)$, and the marginal constraints become
 		\[
 		\begin{cases}
 			\Gamma \mathbf{1}_m = (a_1, \dots, a_n)^\top,\\[4pt]
 			\Gamma^\top \mathbf{1}_n = (b_1, \dots, b_m)^\top.
 		\end{cases}
 		\]
-		On remarque que $\Gamma = P$.
+		We note that $\Gamma = P$.
 	\end{remark}
-	
-	On s'intéresse maintenant à la topologie induite par la distance de Wasserstein.
 
-	\begin{definition}[Convergence faible]
-		Si $\mathcal{X}$ est un espace métrique, on dit qu'une suite de mesures $(\alpha_n)_n$ converge faiblement vers $\alpha$ (noté $\alpha_n \rightharpoonup \alpha$) si pour toute fonction $f$ continue et bornée sur $\mathcal{X}$,
+	We now turn to the topology induced by the Wasserstein distance.
+
+	\begin{definition}[Weak convergence]
+		If $\mathcal{X}$ is a metric space, a sequence of measures $(\alpha_n)_n$ converges weakly to $\alpha$ (denoted $\alpha_n \rightharpoonup \alpha$) if for every continuous bounded function $f$ on $\mathcal{X}$,
 		\[
 		\int_{\mathcal{X}} f \, d\alpha_n \longrightarrow \int_{\mathcal{X}} f \, d\alpha.
 		\]
 	\end{definition}
-	
+
 	\begin{theorem}
-		Si $\mathcal{X}$ est un espace métrique compact, alors pour toute suite $(\alpha_n)_n$ de mesures de probabilité sur $\mathcal{X}$ et pour tout $p \geq 1$ :
+		If $\mathcal{X}$ is a compact metric space, then for every sequence $(\alpha_n)_n$ of probability measures on $\mathcal{X}$ and every $p \geq 1$,
 		\[
-		\alpha_n \rightharpoonup \beta \Leftrightarrow W_p(\alpha_n, \beta) \to 0
+		\alpha_n \rightharpoonup \beta \Leftrightarrow W_p(\alpha_n, \beta) \to 0.
 		\]
-		Autrement dit, sur un compact, la convergence en distance de Wasserstein est équivalente à la convergence faible.
+		In other words, on a compact space, convergence in Wasserstein distance is equivalent to weak convergence.
 	\end{theorem}
 
-	La motivation de cette distance se trouve dans la relation suivante. 
+	The motivation for this distance lies in the relation
 	\[
-	\|\delta_{x_n} - \delta_x\|_{\mathbb{L}^1} = 2 \quad \text{tandis que} \quad W_p(\delta_{x_n}, \delta_x) = d(x_n, x)
+	\|\delta_{x_n} - \delta_x\|_{\mathbb{L}^1} = 2 \quad \text{whereas} \quad W_p(\delta_{x_n}, \delta_x) = d(x_n, x),
 	\]
-	Ce qui montre que $W_p$ respecte la géométrie de l'espace sous-jacent. La convergence des points entraîne la convergence des mesures tandis que les normes classiques comme $\mathbb{L}^1$ ne détectent pas la convergence des points.
+	which shows that $W_p$ respects the geometry of the underlying space. Convergence of the points implies convergence of the measures, whereas classical norms such as $\mathbb{L}^1$ do not detect the convergence of the points.
 
-	\subsection{Barycentres de Wasserstein}
-	\begin{definition}[Barycentre de Wasserstein]
-	Soient $(\mu_s)_{s \in \{1,\dots,S\}}$ des mesures de probabilité sur $X$ 
-	et des poids $(\lambda_s)_{s \in \{1,\dots,S\}}$ avec $\lambda_s \geq 0$ et $\sum_s \lambda_s = 1$.
-	
-	On définit le problème de barycentre de Wasserstein de $(\mu_s)_{s \in \{1,\dots,S\}}$ sur un espace $X$ par :
-	
+	\subsection{Wasserstein barycenters}
+	\begin{definition}[Wasserstein barycenter]
+	Let $(\mu_s)_{s \in \{1,\dots,S\}}$ be probability measures on $X$
+	and $(\lambda_s)_{s \in \{1,\dots,S\}}$ weights with $\lambda_s \geq 0$ and $\sum_s \lambda_s = 1$.
+
+	The Wasserstein barycenter problem of $(\mu_s)_{s \in \{1,\dots,S\}}$ on a space $X$ is defined by
+
 	\begin{equation*}
-		\min_{\alpha \in \mathcal{M}_1^+(X)} \sum_{s=1}^{S} \lambda_s \, 
+		\min_{\alpha \in \mathcal{M}_1^+(X)} \sum_{s=1}^{S} \lambda_s \,
 		W_2^2(\alpha, \mu_s)
 		\tag{B}
 		\label{eq:wasserstein_barycenter}
 	\end{equation*}
-	
-	\end{definition}
-	
-	\begin{proposition}[\citealp{agueh2011}]
-		Si $X = \mathbb{R}^d$ et pour le coût quadratique $c(x,y) = \|x - y\|^2$, si $\mu_s \ll \mathcal{L}^d$, alors le barycentre de Wasserstein existe et est unique.
-	\end{proposition}
-	
-	\section{Approche numérique du transport optimal}
 
-	\subsection{Régularisation entropique}
-	L'entropie discrète d'une matrice de couplage est définie par
+	\end{definition}
+
+	\begin{proposition}[\citealp{agueh2011}]
+		If $X = \mathbb{R}^d$, for the quadratic cost $c(x,y) = \|x - y\|^2$, and if $\mu_s \ll \mathcal{L}^d$, then the Wasserstein barycenter exists and is unique.
+	\end{proposition}
+
+	\section{Numerical approach to optimal transport}
+
+	\subsection{Entropic regularization}
+	For a coupling matrix $P$, the discrete entropy is
 	\[
-	H(P) \overset{\text{déf}}{=} - \sum_{i,j} P_{i,j} (\log(P_{i,j}) - 1),
+	H(P) \overset{\text{def.}}{=} - \sum_{i,j} P_{i,j} (\log(P_{i,j}) - 1).
 	\]
-	avec une définition analogue pour les vecteurs, avec la convention que $H(a) = -\infty$ si l'une des composantes $a_j$ est nulle ou négative. La fonction $H$ est $1$-fortement concave, car son hessien vaut $\partial^2 H(P) = -\operatorname{diag}(1/P_{i,j})$ et $P_{i,j} \leq 1$. L'idée de la régularisation entropique du transport optimal est d'utiliser $-H$ comme fonction de régularisation pour obtenir des solutions approchées au problème de transport original \eqref{eq:KantoDiscret} :
-	\paragraph*{Problème de Schrödinger}
+	The same formula defines $H(a)$ for a vector $a$, with $H(a) = -\infty$ as soon as one entry $a_j$ is zero or negative. Since the Hessian of $H$ is $\partial^2 H(P) = -\operatorname{diag}(1/P_{i,j})$ and $P_{i,j} \leq 1$, the function $H$ is $1$-strongly concave. Entropic regularization uses $-H$ as a regularization term, which gives approximate solutions of the original transport problem \eqref{eq:KantoDiscret}.
+	\paragraph*{Schrödinger problem}
 	\begin{equation}
-		L_C^\varepsilon(a, b) \overset{\text{déf}}{=} \min_{P \in U(a,b)} \langle P, C \rangle - \varepsilon H(P).
+		L_C^\varepsilon(a, b) \overset{\text{def.}}{=} \min_{P \in U(a,b)} \langle P, C \rangle - \varepsilon H(P).
 		\tag{S}
 		\label{eq:S}
 	\end{equation}
-	
-	Comme l'objectif est une fonction $\varepsilon$-fortement convexe, le problème \eqref{eq:S} admet une unique solution optimale.
-	
-	Le résultat suivant entraîne des résultats de rapidité d'exécution et de stabilité des solutions des algorithmes du problème optimal.
-	
-	\begin{proposition}[Convergence avec $\varepsilon$]\label{prop:convergence_epsilon}
-		L'unique solution $P_\varepsilon$ de \eqref{eq:S} converge, lorsque $\varepsilon \to 0$, vers la solution optimale d'entropie maximale dans l'ensemble des solutions optimales du problème de Kantorovich, à savoir
+
+	The objective is $\varepsilon$-strongly convex, so problem \eqref{eq:S} has a unique optimal solution.
+
+	The following result leads to speed and stability results for the algorithms that solve the optimal transport problem.
+
+	\begin{proposition}[Convergence with $\varepsilon$]\label{prop:convergence_epsilon}
+		As $\varepsilon \to 0$, the unique solution $P_\varepsilon$ of \eqref{eq:S} converges to the solution of maximal entropy among all optimal solutions of the Kantorovich problem,
 		\[
 		P_\varepsilon \xrightarrow{\varepsilon \to 0} \argmin \left\{ -H(P) : P \in U(a, b), \; \langle P, C \rangle = L_C(a, b) \right\},
 		\]
-		de sorte qu'en particulier
+		hence, in particular,
 		\[
 		L_C^\varepsilon(a, b) \xrightarrow{\varepsilon \to 0} L_C(a, b).
 		\]
-		On a également
+		In the opposite limit,
 		\[
 		P_\varepsilon \xrightarrow{\varepsilon \to \infty} a \otimes b = a b^\top = (a_i b_j)_{i,j}.
 		\]
 	\end{proposition}
-	
-	\subsection{Algorithme de Sinkhorn}
-	
-	La proposition suivante montre que la solution du problème de Schrödinger \eqref{eq:S} admet une forme spécifique, qui peut
-	être paramétrisée à l'aide de $n + m$ variables. Cette paramétrisation est donc essentiellement
-	duale, au sens où un couplage $P$ dans $U(a, b)$ possède $nm$ variables mais seulement $n + m$ contraintes.
-	On effectue de l'optimisation convexe sous contraintes, on introduit un multiplicateur de Lagrange sur les deux contraintes et on obtient le résultat suivant en appliquant la dualité de Lagrange.
+
+	\subsection{Sinkhorn's algorithm}
+
+	The solution of the Schrödinger problem \eqref{eq:S} has a particular form, described by only $n + m$ variables.
+	This parameterization is essentially dual, since a coupling $P \in U(a, b)$ has $nm$ entries but is subject to only $n + m$ constraints.
+	The problem is a constrained convex optimization problem. Introducing a Lagrange multiplier for each of the two marginal constraints and applying Lagrange duality gives the following result.
 	\begin{proposition}
-		La solution unique $P \in U(a,b)$ du problème \eqref{eq:S} s'écrit
+		The unique solution $P \in U(a,b)$ of \eqref{eq:S} has the form
 		\[
 		P_{i,j} \coloneqq u_i K_{i,j} v_j, \quad \forall i \in \{1,\dots,n\}, \; \forall j \in \{1,\dots,m\},
 		\tag{1}
 		\]
-		où $(u, v) \in \mathbb{R}_+^n \times \mathbb{R}_+^m$ sont des vecteurs d'échelle à déterminer.
-		
-		
-		Où le noyau de Gibbs associé à la matrice de coûts $C$ est défini par :
+		where $(u, v) \in \mathbb{R}_+^n \times \mathbb{R}_+^m$ are scaling vectors to be determined
+		and $K$ is the Gibbs kernel associated with the cost matrix $C$,
 		\[
 		K_{i,j} = \exp\left(-\frac{C_{i,j}}{\varepsilon}\right), \quad \forall i,j.
 		\]
 	\end{proposition}
-	
-	Il y a une manière heuristique de calculer numériquement cette solution.
-	
-	La factorisation de la solution optimale présentée dans l'Équation (1) peut être réécrite de manière pratique sous forme matricielle comme $P = \operatorname{diag}(u) K \operatorname{diag}(v)$. Les variables $(u, v)$ doivent donc satisfaire les équations non linéaires suivantes, qui correspondent aux contraintes de conservation de la masse inhérentes à $U(a, b)$ :
-	
+
+	There is a heuristic way to compute this solution numerically.
+
+	In matrix form, the factorization (1) reads $P = \operatorname{diag}(u) K \operatorname{diag}(v)$. The mass conservation constraints that define $U(a, b)$ then give two nonlinear equations in $(u, v)$,
+
 	\[
-	\operatorname{diag}(u) K \operatorname{diag}(v) \mathbf{1}_m = a,
-	\quad \text{et} \quad
+	\operatorname{diag}(u) K \operatorname{diag}(v) \mathbf{1}_m = a
+	\quad \text{and} \quad
 	\operatorname{diag}(v) K^\top \operatorname{diag}(u) \mathbf{1}_n = b.
 	\]
-	
-	Ces deux équations peuvent être simplifiées, puisque $\operatorname{diag}(v)\mathbf{1}_m$ est simplement $v$, et la multiplication de $\operatorname{diag}(u)$ par $Kv$ donne :
-	
+
+	Since $\operatorname{diag}(v)\mathbf{1}_m = v$ and $\operatorname{diag}(u)\,Kv = u \odot (Kv)$, these equations simplify to
+
 	\[
-	u \odot (Kv) = a \quad \text{et} \quad v \odot (K^\top u) = b,
+	u \odot (Kv) = a \quad \text{and} \quad v \odot (K^\top u) = b,
 	\tag{2}
 	\]
-	
-	où $\odot$ correspond à la multiplication terme à terme des vecteurs (produit matriciel de Hadamard). Ce problème est connu dans la communauté d'analyse numérique sous le nom de problème de mise à l'échelle de matrices (voir \citep{nemirovski1999} et les références qui y figurent). Une manière intuitive de résoudre ces équations est de les traiter itérativement, en modifiant d'abord $u$ pour qu'il satisfasse le membre de gauche de l'Équation~(2), puis $v$ pour satisfaire son membre de droite. Ces deux mises à jour définissent l'algorithme de Sinkhorn :
-	
+
+	where $\odot$ denotes the entrywise product of vectors (Hadamard product). In numerical analysis, this is known as the matrix scaling problem (see \citep{nemirovski1999} and the references therein). These equations can be solved by alternating updates, first of $u$ so that the first equation of (2) holds, then of $v$ so that the second one holds. These two updates form Sinkhorn's algorithm,
+
 	\[
-	u^{(\ell+1)} \overset{\text{déf}}{=} \frac{a}{Kv^{(\ell)}} 
-	\quad \text{et} \quad 
-	v^{(\ell+1)} \overset{\text{déf}}{=} \frac{b}{K^\top u^{(\ell+1)}},
+	u^{(\ell+1)} \overset{\text{def.}}{=} \frac{a}{Kv^{(\ell)}}
+	\quad \text{and} \quad
+	v^{(\ell+1)} \overset{\text{def.}}{=} \frac{b}{K^\top u^{(\ell+1)}},
 	\]
-	
-	initialisé avec un vecteur positif arbitraire $v^{(0)} = \mathbf{1}_m$. L'opérateur de division utilisé ci-dessus entre deux vecteurs doit être compris terme à terme.
+
+	starting from an arbitrary positive vector, here $v^{(0)} = \mathbf{1}_m$. The division of two vectors is taken entrywise.
 	\begin{theorem}[\citealp{sinkhorn1964}]
-		$(u, v)$ converge
+		The iterates $(u^{(\ell)}, v^{(\ell)})$ converge.
 	\end{theorem}
-	Cet algorithme est parallélisable, ce qui permet de bien l'implémenter et l'optimiser sur GPU.
-	
-		
+	This algorithm is parallelizable, which makes it well suited to GPU implementation and optimization.
+
 	\subsection{Sliced optimal transport}
 	\label{sliced ot}
-	Dans cette partie, nous présentons la méthode permettant d'effectuer le transfert d'histogramme de couleurs de notre problème.
-	Il existe de nombreuses solutions numériques pour calculer le transport optimal (avec des mesures continues, discrètes, semi-discrètes, avec ou sans régularisation, etc.). On se concentre ici sur la formulation en tranches (sliced) du transport optimal et de la métrique de 2-Wasserstein en dimension $d$.
-	La distance Sliced Wasserstein (en tranches) entre deux mesures $\mu$ et $\nu$ sur $\mathbb{R}^d$
-	est obtenue en projetant les mesures sur des directions unidimensionnelles et en moyennant
-	les distances de Wasserstein 1D correspondantes :
-	\begin{definition}[Distance Sliced Wasserstein]
+	This subsection presents the method we use to transfer color histograms in our problem.
+	Optimal transport can be computed numerically in many ways (continuous, discrete or semi-discrete measures, with or without regularization, etc.). We focus here on the sliced formulation of optimal transport and of the 2-Wasserstein metric in dimension $d$.
+	The sliced Wasserstein distance between two measures $\mu$ and $\nu$ on $\mathbb{R}^d$
+	is obtained by projecting the measures onto one-dimensional directions and averaging
+	the corresponding 1D Wasserstein distances.
+	\begin{definition}[Sliced Wasserstein distance]
 		\[
-		\mathrm{SW}^2(\mu, \nu) \overset{\text{déf}}{=} 
+		\mathrm{SW}^2(\mu, \nu) \overset{\text{def.}}{=}
 		\int_{\mathbb{S}^{d}} W_2^2(P_{\theta,\sharp}\mu, P_{\theta,\sharp}\nu) \, d\theta,
 		\]
-		avec $\mathbb{S}^{d} = \{\theta \in \mathbb{R}^d : \|\theta\| = 1\}$ la sphère unité de dimension $d$ et 
-		$P_\theta(x) = \langle \theta, x \rangle$ la projection sur la direction $\theta$ et
-		où $W_2$ est la distance de Wasserstein d'ordre 2 correspondant au coût quadratique.
+		where $\mathbb{S}^{d} = \{\theta \in \mathbb{R}^d : \|\theta\| = 1\}$ is the unit sphere of $\mathbb{R}^d$,
+		$P_\theta(x) = \langle \theta, x \rangle$ is the projection onto the direction $\theta$,
+		and $W_2$ is the Wasserstein distance of order 2, associated with the quadratic cost.
 	\end{definition}
-	
-	\paragraph*{Discrétisation lagrangienne et descente de gradient stochastique.}
-	L'avantage de la fonctionnelle SW est que les distances de Wasserstein 1D sont simples à calculer. Dans le cas particulier où $m = n$ et
+
+	\paragraph*{Lagrangian discretization and stochastic gradient descent.}
+	The SW functional is convenient because 1D Wasserstein distances are easy to compute. In the particular case $m = n$ with
 	\begin{equation}
-		\mu = \frac{1}{n} \sum_{i=1}^{n} \delta_{x_i}, \quad \nu = \frac{1}{n} \sum_{i=1}^{n} \delta_{y_i}, 
+		\mu = \frac{1}{n} \sum_{i=1}^{n} \delta_{x_i}, \quad \nu = \frac{1}{n} \sum_{i=1}^{n} \delta_{y_i},
 		\tag{L}
 		\label{eq:L}
-	\end{equation}	
-	et d'après \citep{rabin2011,delon2020},
+	\end{equation}
+	one has \citep{rabin2011,delon2020}
 	\[
-	P_{\theta,\sharp} \mu = \frac{1}{n} \sum_{i=1}^n \delta_{\langle x_i, \theta \rangle \theta} \]
-		
-	ce calcul s'effectue simplement en triant les points :
+	P_{\theta,\sharp} \mu = \frac{1}{n} \sum_{i=1}^n \delta_{\langle x_i, \theta \rangle \theta},
+	\]
+	and the computation reduces to sorting the points,
 	\[
 	\operatorname{SW}^2(\mu, \nu) = \int_{\mathbb{S}^{d}} \left( \sum_{i=1}^{n} \bigl| \langle x_{\sigma_\theta(i)} - y_{\kappa_\theta(i)}, \theta \rangle \bigr|^2 \right) d\theta,
 	\]
-	où $\sigma_\theta, \kappa_\theta \in \operatorname{Perm}(n)$ sont les permutations qui ordonnent respectivement $(\langle x_i, \theta \rangle)_i$ et $(\langle y_i, \theta \rangle)_i$ par ordre croissant.
-	
-	En fixant le vecteur $y$, la fonction $\mathcal{E}_\nu(x) \overset{\text{déf}}{=} \mathrm{SW}^2(\mu, \nu)$ est lisse (régulière), et on peut utiliser cette fonction pour définir une application par descente de gradient :
+	where $\sigma_\theta, \kappa_\theta \in \operatorname{Perm}(n)$ are the permutations that sort $(\langle x_i, \theta \rangle)_i$ and $(\langle y_i, \theta \rangle)_i$, respectively, in increasing order.
+
+	For a fixed vector $y$, the function $\mathcal{E}_\nu(x) \overset{\text{def.}}{=} \mathrm{SW}^2(\mu, \nu)$ is smooth, and gradient descent on this function defines a mapping
 	\begin{equation}
 	x \leftarrow x - \tau \nabla \mathcal{E}_\nu(x)
 	\tag{3}
 	\label{eq:3}
 	\end{equation}
-	où
+	where
 	\[
 	\nabla \mathcal{E}_\nu(x)_i = 2 \int_{\mathbb{S}^d} \langle x_i - y_{\kappa_\theta \circ \sigma_\theta^{-1}(i)}, \theta \rangle \, \theta \, d\theta,
 	\]
-	avec un pas $\tau > 0$ suffisamment petit. Pour rendre la méthode pratique, on peut utiliser une descente de gradient stochastique (SGD), en remplaçant cette intégrale par une somme discrète sur des directions $\theta \in \mathbb{S}^d$ tirées aléatoirement. Le flot (3) peut être interprété comme une implémentation lagrangienne d'un flot de gradient de Wasserstein (au sens de \S9.3 p.149 de \citet{COTFNT}) de la fonction $\mu \mapsto \mathrm{SW}(\mu, \nu)^2$. Numériquement, on constate que ce flot n'a pas de minimiseur local et converge donc vers $\mu = \nu$. L'intérêt du solveur lagrangien est qu'à convergence (c'est-à-dire lorsque $\mu$ est suffisamment proche de $\nu$), il définit un appariement (similaire à une application de Monge) entre les deux distributions. Cette méthode a été utilisée avec succès pour le transfert de couleurs et la synthèse de textures dans \citep{rabin2011} et est liée à l'approche de minimisation alternée détaillée dans \citep{pitie2007}.
-	
-	Il est simple d'étendre ce schéma lagrangien pour calculer des barycentres «~sliced~» approchés de mesures, en imitant la définition de Fréchet des barycentres de Wasserstein \eqref{eq:wasserstein_barycenter} et en minimisant
+	with a small enough step $\tau > 0$. In practice, the integral is replaced by a discrete sum over randomly drawn directions $\theta \in \mathbb{S}^d$, which gives a stochastic gradient descent (SGD). The flow (3) can be seen as a Lagrangian implementation of a Wasserstein gradient flow (in the sense of \S9.3, p.~149 of \citet{COTFNT}) of the function $\mu \mapsto \mathrm{SW}(\mu, \nu)^2$. In numerical experiments, this flow shows no local minimizer, so it converges to $\mu = \nu$. The benefit of the Lagrangian solver is that at convergence, when $\mu$ is close enough to $\nu$, it defines a matching between the two distributions, similar to a Monge map. This method was applied to color transfer and texture synthesis in \citep{rabin2011}, and it is related to the alternating minimization approach described in \citep{pitie2007}.
+
+	This Lagrangian scheme extends easily to approximate ``sliced'' barycenters of measures. Following the Fréchet definition of Wasserstein barycenters \eqref{eq:wasserstein_barycenter}, one solves
 	\[
 	\min_{\alpha \in \mathcal{M}_1^+(\mathcal{X})} \sum_{s=1}^S \lambda_s \, \mathrm{SW}^2(\alpha, \nu_s),
 	\]
-	pour un ensemble donné de mesures d'entrée $(\nu_s)_{s=1}^S$. En utilisant une discrétisation lagrangienne de la forme \eqref{eq:L} à la fois pour $\alpha$ et pour les $(\nu_s)_s$, on peut effectuer la minimisation non convexe sur les positions $x = (x_i)_i$ :
+	for given input measures $(\nu_s)_{s=1}^S$. With a Lagrangian discretization of the form \eqref{eq:L} for $\alpha$ and for each $\nu_s$, this becomes a nonconvex minimization over the positions $x = (x_i)_i$,
 	\[
 	\min_x \mathcal{E}(x) = \sum_s \lambda_s \mathcal{E}_{\nu_s}(x),
-	\quad \text{et} \quad
+	\quad \text{and} \quad
 	\nabla \mathcal{E}(x) = \sum_s \lambda_s \nabla \mathcal{E}_{\nu_s}(x),
 	\]
-	par descente de gradient en utilisant la formule \eqref{eq:3} pour calculer $\nabla \mathcal{E}_{\nu_s}(x)$ (couplée à un échantillonnage aléatoire de la direction $\theta$) \citep{COTFNT}.
+	solved by gradient descent, with formula \eqref{eq:3} for $\nabla \mathcal{E}_{\nu_s}(x)$ and a random sampling of the direction $\theta$ \citep{COTFNT}.
 
 	\section{Implementation of sliced optimal transport for color transfer}
 
@@ -757,22 +746,22 @@
 	Figure~\ref{fig:resultats_transport} shows the result after 100 iterations. The convergence can also be followed step by step in the animation accompanying this document (\texttt{assets/transport.gif} in the project repository). It shows the source image over the iterations together with its RGB histograms, overlaid on the dashed histograms of the target image. Between iterations 5 and 12, up to 2\% of the components are clipped, which produces a transient peak at 0 in the blue channel.
 
 	\section{Conclusion}
-	Nous avons montré comment le transport optimal par tranches (sliced optimal transport) permet de transférer efficacement la palette de couleurs d'une image cible vers une image source. En modélisant les histogrammes de couleurs comme des mesures discrètes, nous avons formulé ce problème visuel comme un transport optimal, résolu numériquement par une descente de gradient stochastique.
-	
-	L'analyse expérimentale confirme la convergence de notre algorithme. L'énergie $\mathrm{SW}^2$ décroît de quatre ordres de grandeur en 100 itérations, et l'écart moyen entre projections appariées passe sous un niveau de couleur dès 25 itérations.
-	
-	Notre implémentation présente cependant certaines limites qui ouvrent des perspectives d'amélioration. Dans la descente de gradient stochastique, notre application utilise un pas de $\tau = \frac{1}{2}$ afin de faire correspondre la théorie avec la formulation du gradient. Cependant, ce pas n'est pas nécessairement optimal. On pourrait alors chercher le pas optimal via des méthodes adaptatives par exemple. 
-	
-	Notre implémentation utilise actuellement une stratégie de descente de gradient 
-	stochastique, où chaque direction $\theta$ conduit à une mise à jour 
-	immédiate. Cette approche correspond à une taille de batch de 1. Une extension naturelle 
-	consisterait à accumuler plusieurs directions dans un batch, puis à effectuer 
-	la mise à jour sur la moyenne des gradients correspondants. Cette approche pourrait 
-	stabiliser la convergence et potentiellement accélérer le processus, au prix d'une 
-	utilisation mémoire légèrement supérieure. 
-	Le cas des images de tailles différentes est traité par une approximation (§\ref{subsec:algo}). Une perspective serait de la comparer à la solution exacte par transport partiel.
-	
-	
+	We have shown how sliced optimal transport efficiently transfers the color palette of a target image onto a source image. By modeling color histograms as discrete measures, we formulated this visual problem as an optimal transport problem, solved numerically by stochastic gradient descent.
+
+	The experimental analysis confirms the convergence of our algorithm. The $\mathrm{SW}^2$ energy decreases by four orders of magnitude in 100 iterations, and the root mean square gap between matched projections falls below one color level within 25 iterations.
+
+	Our implementation nevertheless has some limitations, which open perspectives for improvement. In the stochastic gradient descent, our application uses a step $\tau = \frac{1}{2}$ so that the theory matches the gradient formula. This step is not necessarily optimal, however. One could look for the optimal step with adaptive methods, for example.
+
+	Our implementation currently uses a stochastic gradient descent strategy
+	in which each direction $\theta$ leads to an immediate
+	update. This corresponds to a batch size of 1. A natural extension
+	would be to accumulate several directions in a batch, then to perform
+	the update with the mean of the corresponding gradients. This could
+	stabilize convergence and potentially speed up the process, at the cost of slightly
+	higher memory use.
+	Images of different sizes are handled by an approximation (§\ref{subsec:algo}). A perspective would be to compare it with the exact solution given by partial transport.
+
+
 	\bibliographystyle{plainnat}
 	\bibliography{references}  % Name of your .bib file (without extension)
 	

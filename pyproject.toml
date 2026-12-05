@@ -1,0 +1,27 @@
+[project]
+name = "sliced-ot-color-transfer"
+version = "0.1.0"
+description = "Color transfer between two images with sliced optimal transport."
+requires-python = ">=3.10"
+dependencies = [
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+    "pillow>=10.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[tool.ruff.lint]
+# Defaults (pycodestyle errors, pyflakes) + import sorting, common bug
+# patterns and modern-syntax upgrades.
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The modules live at the repository root (no package), so tests import them
+# from there.
+pythonpath = ["."]

@@ -26,7 +26,7 @@ from sliced_ot import (
 )
 
 # As in the report. On the sample images, the RMS gap between sorted
-# projections drops below one color level after about 30 iterations.
+# projections drops below one color level within 25 iterations.
 DEFAULT_ITERATIONS = 100
 DEFAULT_SEED = 0
 DEFAULT_OUTPUT_DIR = Path("outputs")

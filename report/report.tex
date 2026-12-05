@@ -95,10 +95,10 @@
 	linkcolor=blue,
 	filecolor=magenta,
 	urlcolor=cyan,
-	pdftitle={Poitevin séminaireJR1},
+	pdftitle={Rapport « Transport optimal »},
 	pdfauthor={Bastien Poitevin},
-	pdfsubject={séminaireJR},
-	pdfkeywords={séminaireJR}
+	pdfsubject={Transport optimal par tranches appliqué au transfert de couleurs},
+	pdfkeywords={transport optimal, Wasserstein par tranches, transfert de couleurs}
 }
 
 % Configuration des en-têtes et pieds de page
@@ -625,10 +625,11 @@
 	\end{itemize}
 	
 	où $x_i, y_j \in [0,255]^3$ sont les coordonnées RGB des pixels respectivement de l'image source et de l'image cible. Le problème de transfert d'histogramme se reformule alors comme la recherche d'un 
-	transport optimal entre $\mu$ et $\nu$. Dans notre cas m=n, autrement dit les images ont le même nombre de pixels.
+	transport optimal entre $\mu$ et $\nu$. Les images de la figure~\ref{fig:resultats_transport} ont le même nombre de pixels ($m = n$). Le cas $m \neq n$ est traité à la fin du §\ref{subsec:algo}.
 	
 	
 	\subsection{Principe algorithmique}
+	\label{subsec:algo}
 	
 	Notre implémentation suit une approche de \textbf{descente de gradient stochastique} (comme vu dans le paragraphe §\ref{sliced ot}) sur la fonctionnelle \[\mathcal{E}_\nu(\mu) = 
 	\operatorname{SW}^2(\mu, \nu) = \int_{\mathbb{S}^{3}} \left( \sum_{i=1}^{n} \bigl| \langle x_{\sigma_\theta(i)} - y_{\kappa_\theta(i)}, \theta \rangle \bigr|^2 \right) d\theta \mathrel{\mathop{\approx}_{\mathrm{Monte Carlo}}} \frac{1}{T} \sum_{t=1}^T \sum_{i=1}^n \bigl| \langle x_{\sigma_{\theta_t}(i)} - y_{\kappa_{\theta_t}(i)}, \theta_t \rangle \bigr|^2 .
@@ -659,6 +660,13 @@
 	\end{algorithmic}
 	Où $p^x_{\sigma(k)}$ et $p^y_{\kappa(k)}$ désigne les valeurs de $p^x$ et $p^y$ triées dans l'ordre croissant.\\
 	(notation) On peut voir de façon équivalente $\sigma$ et $\kappa$ comme des permutations au lieu de tableaux d'indices. Auquel cas on note par exemple $\sigma(k)$ plutôt que $\sigma[k]$.
+
+	\paragraph*{Images de tailles différentes.}
+	Lorsque $m \neq n$, l'appariement rang à rang de l'étape 3 ne couvre plus toute la cible ($m > n$) ou n'est plus défini ($m < n$). L'exercice rattache ce cas au transport partiel \citep{bonneel2019} et demande une solution approchée. Nous remplaçons $p^y_{\kappa[k]}$ par la valeur des projections cibles triées, interpolée linéairement en la position $k(m-1)/(n-1)$. Chaque point source est ainsi apparié à la valeur cible de même position relative dans l'ordre. Pour $m = n$, cette position vaut $k$ et l'on retrouve l'algorithme ci-dessus.
+
+	\paragraph*{Troncature des couleurs.}
+	Après chaque itération, les composantes de $x$ sont ramenées dans $[0,255]$. Sans cette troncature, les valeurs sorties de l'intervalle seraient repliées lors de la conversion en entiers 8 bits (256 deviendrait 0). Sur 300 itérations, les courbes de $\mathrm{SW}^2$ obtenues avec et sans troncature restent très proches (écart de 2\,\% à la fin). La troncature ne change donc pas le comportement de la convergence.
+
 	\subsection{Correspondance avec la théorie}
 	
 	Notre implémentation suit une approche de \textbf{descente de gradient stochastique}(SGD) sur la fonctionnelle $\mathcal{E}_\nu(\mu) = \mathrm{SW}^2(\mu, \nu)$.
@@ -708,18 +716,20 @@
 	\subsection{Analyse de convergence et résultats}
 	
 	\paragraph*{Courbe de décroissance de l'énergie}
-	Pour valider expérimentalement la convergence de notre algorithme, nous traçons l'évolution de l'énergie 
-	$\mathrm{SW}^2(\mu_t, \nu)$ au cours des itérations.
-	On regarde la distance entre l'histogramme de couleurs de l'image cible entre l'image cible et celui de l'image source modifiée après t itération de transport optimal par tranches.
-	Pour se faire, on applique directement l'approximation de monte carlo suivante : \[\frac{1}{T} \sum_{t=1}^T \sum_{i=1}^n \bigl| \langle x_{\sigma_{\theta_t}(i)} - y_{\kappa_{\theta_t}(i)}, \theta_t \rangle \bigr|^2 .
-	\] La distance de Wasserstein par tranches est calculé sur 10 directions. La figure~\ref{fig:convergence} montre une 
-	décroissance vers 0, confirmant que $\mu_t$ converge bien vers $\nu$.
-	
+	Pour valider expérimentalement la convergence de notre algorithme, nous traçons l'évolution de l'énergie
+	$\mathrm{SW}^2(\mu_t, \nu)$ au cours des itérations, c'est-à-dire la distance entre l'histogramme de couleurs de l'image cible et celui de l'image source après $t$ itérations.
+	Nous l'estimons par Monte Carlo sur $K = 10$ directions $\theta_1, \dots, \theta_K$ :
+	\[
+	\mathrm{SW}^2(\mu_t, \nu) \approx \frac{1}{K} \sum_{k=1}^K \sum_{i=1}^n \bigl| \langle x^{(t)}_{\sigma_k(i)} - y_{\kappa_k(i)}, \theta_k \rangle \bigr|^2,
+	\]
+	où $\sigma_k$ et $\kappa_k$ ordonnent les projections sur $\theta_k$. Ces directions sont tirées une seule fois, indépendamment de celles du transport, puis réutilisées à chaque itération. La courbe reflète ainsi l'évolution de $\mu_t$ et non le bruit de l'estimateur.
+
+	La figure~\ref{fig:convergence} montre deux régimes. L'énergie décroît d'abord rapidement, de $6{,}5 \cdot 10^8$ à $3{,}7 \cdot 10^5$ en 30 itérations, puis plus lentement, jusqu'à $6{,}6 \cdot 10^4$ après 100 itérations. Prolongée jusqu'à 300 itérations, la décroissance se poursuit ($7{,}9 \cdot 10^3$), ce qui est cohérent avec l'absence de minimiseur local évoquée au §\ref{sliced ot}. Pour interpréter ces valeurs, $\sqrt{\mathrm{SW}^2(\mu_t, \nu)/n}$ mesure l'écart quadratique moyen entre projections appariées, en niveaux de couleur. Il passe de 22 niveaux au départ à moins d'un niveau dès 25 itérations, soit sous le pas de quantification d'une image 8 bits.
+
 	\begin{figure}
 		\centering
-		\includegraphics[width=3\textwidth]{sw2_convergence.png}
-		\caption{Décroissance de l'énergie $\mathrm{SW}^2(\mu_t, \nu)$ au cours des itérations. 
-			La convergence vers 0 atteste de l'efficacité de l'algorithme SGD.}
+		\includegraphics[width=0.7\textwidth]{sw2_convergence.png}
+		\caption{Énergie $\mathrm{SW}^2(\mu_t, \nu)$ au cours des 100 itérations, en échelle logarithmique, estimée sur 10 directions fixes.}
 		\label{fig:convergence}
 	\end{figure}
 	
@@ -746,16 +756,16 @@
 			\label{fig:image_transport}
 		\end{subfigure}
 		
-		\caption{Résultat du transfert de couleurs par transport optimal par tranches pour 100 itérations. De gauche à droite : l'image source initiale, l'image cible contenant la palette de couleurs désirée, et l'image source après application du transport optimal par tranches.}
+		\caption{Résultat du transfert de couleurs par transport optimal par tranches pour 100 itérations. De gauche à droite : l'image source initiale, l'image cible contenant la palette de couleurs désirée, et l'image source après application du transport optimal par tranches. Les images source et cible sont celles fournies avec l'exercice.}
 		\label{fig:resultats_transport}
 	\end{figure}
 	
-	Cette convergence s'observe également étape par étape sur la vidéo qui accompagne ce document. Cette vidéo présente l'image source modifiée et son histogramme lors du transport.
+	La figure~\ref{fig:resultats_transport} montre le résultat après 100 itérations. La convergence s'observe aussi étape par étape sur l'animation qui accompagne ce document (\texttt{assets/transport.gif} dans le dépôt du projet). Elle présente l'image source au fil des itérations et ses histogrammes RGB, superposés en pointillés à ceux de l'image cible. Entre les itérations 5 et 12, jusqu'à 2\,\% des composantes sont tronquées, ce qui produit un pic transitoire en 0 sur le canal bleu.
 	
 	\section{Conclusion}
 	Nous avons montré comment le transport optimal par tranches (sliced optimal transport) permet de transférer efficacement la palette de couleurs d'une image cible vers une image source. En modélisant les histogrammes de couleurs comme des mesures discrètes, nous avons formulé ce problème visuel comme un transport optimal, résolu numériquement par une descente de gradient stochastique.
 	
-	L'analyse expérimentale confirme la convergence de notre algorithme, avec une décroissance régulière de la distance de Wasserstein par tranches vers zéro. Cette validation numérique renforce la pertinence théorique de l'approche.
+	L'analyse expérimentale confirme la convergence de notre algorithme. L'énergie $\mathrm{SW}^2$ décroît de quatre ordres de grandeur en 100 itérations, et l'écart moyen entre projections appariées passe sous un niveau de couleur dès 25 itérations.
 	
 	Notre implémentation présente cependant certaines limites qui ouvrent des perspectives d'amélioration. Dans la descente de gradient stochastique, notre application utilise un pas de $\tau = \frac{1}{2}$ afin de faire correspondre la théorie avec la formulation du gradient. Cependant, ce pas n'est pas nécessairement optimal. On pourrait alors chercher le pas optimal via des méthodes adaptatives par exemple. 
 	
@@ -766,7 +776,7 @@
 	la mise à jour sur la moyenne des gradients correspondants. Cette approche pourrait 
 	stabiliser la convergence et potentiellement accélérer le processus, au prix d'une 
 	utilisation mémoire légèrement supérieure. 
-	On pourrait aussi envisager de généraliser le transport au cas des images de tailles différentes avec par exemple une approche de transport partiel.
+	Le cas des images de tailles différentes est traité par une approximation (§\ref{subsec:algo}). Une perspective serait de la comparer à la solution exacte par transport partiel.
 	
 	
 	\bibliographystyle{plainnat}

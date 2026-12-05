@@ -606,157 +606,156 @@
 	\]
 	par descente de gradient en utilisant la formule \eqref{eq:3} pour calculer $\nabla \mathcal{E}_{\nu_s}(x)$ (couplée à un échantillonnage aléatoire de la direction $\theta$) \citep{COTFNT}.
 
-	\section{Implémentation du transport optimal par tranches pour le transfert de couleurs}
+	\section{Implementation of sliced optimal transport for color transfer}
 
-	Cette partie met en œuvre l'exercice de \citet{coeurjolly2020}, qui propose de réaliser le transfert de couleurs par transport optimal par tranches. L'algorithme obtenu est une variante de l'algorithme itératif de transfert de distributions de \citet{pitie2005}.
+	This part implements the exercise of \citet{coeurjolly2020}, which proposes to perform color transfer with sliced optimal transport. The resulting algorithm is a variant of the iterative distribution transfer algorithm of \citet{pitie2005}.
 
-	\subsection{Cadre et modélisation}
-	
-	Dans notre application au transfert de couleurs, une image est représentée comme une mesure atomique dans l'espace RGB (correspondant donc à l'écriture de la discrétisation lagrangienne de §\ref{sliced ot}). Soient :
-	
+	\subsection{Setting and modeling}
+
+	In our color transfer application, an image is represented as an atomic measure in the RGB space (which corresponds to the Lagrangian discretization of §\ref{sliced ot}). Let:
+
 	\begin{itemize}
-		\item $\mu = \frac{1}{n} \sum_{i=1}^n \delta_{x_i}$ : mesure associée à l'image source de $n$ pixels
-		\item $\nu = \frac{1}{m} \sum_{j=1}^m \delta_{y_j}$ : mesure associée à l'image cible de $m$ pixels
+		\item $\mu = \frac{1}{n} \sum_{i=1}^n \delta_{x_i}$ be the measure associated with the source image of $n$ pixels,
+		\item $\nu = \frac{1}{m} \sum_{j=1}^m \delta_{y_j}$ be the measure associated with the target image of $m$ pixels,
 	\end{itemize}
-	
-	où $x_i, y_j \in [0,255]^3$ sont les coordonnées RGB des pixels respectivement de l'image source et de l'image cible. Le problème de transfert d'histogramme se reformule alors comme la recherche d'un 
-	transport optimal entre $\mu$ et $\nu$. Les images de la figure~\ref{fig:resultats_transport} ont le même nombre de pixels ($m = n$). Le cas $m \neq n$ est traité à la fin du §\ref{subsec:algo}.
-	
-	
-	\subsection{Principe algorithmique}
+
+	where $x_i, y_j \in [0,255]^3$ are the RGB coordinates of the pixels of the source and target images, respectively. The histogram transfer problem then amounts to finding an optimal transport between $\mu$ and $\nu$. The images of Figure~\ref{fig:resultats_transport} have the same number of pixels ($m = n$). The case $m \neq n$ is addressed at the end of §\ref{subsec:algo}.
+
+
+	\subsection{Algorithmic principle}
 	\label{subsec:algo}
-	
-	Notre implémentation suit une approche de \textbf{descente de gradient stochastique} (comme vu au §\ref{sliced ot}) sur la fonctionnelle \[\mathcal{E}_\nu(\mu) = 
-	\operatorname{SW}^2(\mu, \nu) = \int_{\mathbb{S}^{3}} \left( \sum_{i=1}^{n} \bigl| \langle x_{\sigma_\theta(i)} - y_{\kappa_\theta(i)}, \theta \rangle \bigr|^2 \right) d\theta \mathrel{\mathop{\approx}_{\mathrm{Monte Carlo}}} \frac{1}{T} \sum_{t=1}^T \sum_{i=1}^n \bigl| \langle x_{\sigma_{\theta_t}(i)} - y_{\kappa_{\theta_t}(i)}, \theta_t \rangle \bigr|^2 .
-	\] où $t$ indique la valeur à la $t$-ième itération \citep[voir la page « Assignment with Sliced OT »]{delon2020}. 
-	Notons $x = (x_1, \dots, x_n) \in \mathbb{R}^{n \times 3}$ les positions des pixels et $\mu$ la mesure associée. De même, pour $y$ fixé, $y = (y_1, \dots, y_n) \in \mathbb{R}^{n \times 3}$ et $\nu$ la mesure associée. 
-	Cette fonctionnelle s'écrit indifféremment :
+
+	Our implementation follows a \textbf{stochastic gradient descent} approach (see §\ref{sliced ot}) on the functional \[\mathcal{E}_\nu(\mu) =
+	\operatorname{SW}^2(\mu, \nu) = \int_{\mathbb{S}^{3}} \left( \sum_{i=1}^{n} \bigl| \langle x_{\sigma_\theta(i)} - y_{\kappa_\theta(i)}, \theta \rangle \bigr|^2 \right) d\theta \mathrel{\mathop{\approx}_{\text{Monte Carlo}}} \frac{1}{T} \sum_{t=1}^T \sum_{i=1}^n \bigl| \langle x_{\sigma_{\theta_t}(i)} - y_{\kappa_{\theta_t}(i)}, \theta_t \rangle \bigr|^2 ,
+	\] where the subscript $t$ refers to the $t$-th iteration \citep[see the slide ``Assignment with Sliced OT'']{delon2020}.
+	We denote by $x = (x_1, \dots, x_n) \in \mathbb{R}^{n \times 3}$ the pixel positions and by $\mu$ the associated measure. Similarly, for a fixed $y$, $y = (y_1, \dots, y_n) \in \mathbb{R}^{n \times 3}$ and $\nu$ is the associated measure.
+	This functional can be written either way:
 	\[
 	\mathcal{E}_\nu(x) = \mathcal{E}_\nu(\mu) = \mathrm{SW}^2(\mu, \nu).
 	\]
-	
-	À l'itération $t$, avec $x^{(t)}$ les positions courantes, nous minimisons $\mathcal{E}_\nu(x^{(t)})$ par SGD.
-	L'algorithme procède itérativement selon les étapes suivantes :
-	
+
+	At iteration $t$, with current positions $x^{(t)}$, we minimize $\mathcal{E}_\nu(x^{(t)})$ by SGD.
+	The algorithm proceeds iteratively through the following steps:
+
 	\begin{algorithmic}[1]
-		\For{chaque itération $t = 1, \dots, T$}
-		\State {1. Échantillonnage d'une direction} : $\theta_t \sim \mathcal{U}(\mathbb{S}^3)$ (car on note $\theta_t = Z / \|Z\|$ où $Z \sim \mathcal{N}(0, I_3)$)
-		\State {2. Projection et tri} : 
-		\State \quad Calculer $p_i^x = \langle x_i, \theta_t \rangle$ et $p_i^y = \langle y_i, \theta_t \rangle$ (composantes des vecteurs $p^x$ et $p^y$)
-		\State \quad Trier pour obtenir deux listes $\sigma = \mathrm{argsort}(p^x)$ et $\kappa = \mathrm{argsort}(p^y)$
-		\State {3. Calcul des déplacements} :
-		\For{$k = 0$ à $n-1$}
+		\For{each iteration $t = 1, \dots, T$}
+		\State {1. Sample a direction}: $\theta_t \sim \mathcal{U}(\mathbb{S}^3)$ (obtained as $\theta_t = Z / \|Z\|$ with $Z \sim \mathcal{N}(0, I_3)$)
+		\State {2. Project and sort}:
+		\State \quad Compute $p_i^x = \langle x_i, \theta_t \rangle$ and $p_i^y = \langle y_i, \theta_t \rangle$ (entries of the vectors $p^x$ and $p^y$)
+		\State \quad Sort to obtain two lists $\sigma = \mathrm{argsort}(p^x)$ and $\kappa = \mathrm{argsort}(p^y)$
+		\State {3. Compute the displacements}:
+		\For{$k = 0$ to $n-1$}
 		\State $\nabla_k = p^y_{\kappa[k]} - p^x_{\sigma[k]}$
-		\State {Mise à jour} : $x_{\sigma[k]} \leftarrow x_{\sigma[k]} + \nabla_k \cdot \theta_t$
+		\State {Update}: $x_{\sigma[k]} \leftarrow x_{\sigma[k]} + \nabla_k \cdot \theta_t$
 		\EndFor
-		
+
 		\EndFor
-		
+
 	\end{algorithmic}
-	Où $p^x_{\sigma(k)}$ et $p^y_{\kappa(k)}$ désignent les valeurs de $p^x$ et $p^y$ triées dans l'ordre croissant.\\
-	(notation) On peut voir de façon équivalente $\sigma$ et $\kappa$ comme des permutations au lieu de tableaux d'indices. Auquel cas on note par exemple $\sigma(k)$ plutôt que $\sigma[k]$.
+	Here $p^x_{\sigma(k)}$ and $p^y_{\kappa(k)}$ denote the values of $p^x$ and $p^y$ sorted in increasing order.\\
+	(Notation) Equivalently, $\sigma$ and $\kappa$ can be seen as permutations rather than index arrays, in which case we write, for example, $\sigma(k)$ instead of $\sigma[k]$.
 
-	\paragraph*{Images de tailles différentes.}
-	Lorsque $m \neq n$, l'appariement rang à rang de l'étape 3 ne couvre plus toute la cible ($m > n$) ou n'est plus défini ($m < n$). L'exercice rattache ce cas au transport partiel \citep{bonneel2019} et demande une solution approchée. Nous remplaçons $p^y_{\kappa[k]}$ par la valeur des projections cibles triées, interpolée linéairement en la position $k(m-1)/(n-1)$. Chaque point source est ainsi apparié à la valeur cible de même position relative dans l'ordre. Pour $m = n$, cette position vaut $k$ et l'on retrouve l'algorithme ci-dessus.
+	\paragraph*{Images of different sizes.}
+	When $m \neq n$, the rank-to-rank matching of step 3 no longer covers the whole target ($m > n$) or is no longer defined ($m < n$). The exercise relates this case to partial optimal transport \citep{bonneel2019} and asks for an approximate solution. We replace $p^y_{\kappa[k]}$ with the value of the sorted target projections, linearly interpolated at position $k(m-1)/(n-1)$. Each source point is thus matched to the target value at the same relative position in the order. For $m = n$, this position equals $k$ and we recover the algorithm above.
 
-	\paragraph*{Troncature des couleurs.}
-	Après chaque itération, les composantes de $x$ sont ramenées dans $[0,255]$. Sans cette troncature, les valeurs sorties de l'intervalle seraient repliées lors de la conversion en entiers 8 bits (256 deviendrait 0). Sur 300 itérations, les courbes de $\mathrm{SW}^2$ obtenues avec et sans troncature restent très proches (écart de 2\,\% à la fin). La troncature ne change donc pas le comportement de la convergence.
+	\paragraph*{Color clipping.}
+	After each iteration, the components of $x$ are clipped to $[0,255]$. Without clipping, values outside this range would wrap around when converted to 8-bit integers (256 would become 0). Over 300 iterations, the $\mathrm{SW}^2$ curves obtained with and without clipping remain very close (2\% apart at the end). Clipping therefore does not change the behavior of the convergence.
 
-	\subsection{Correspondance avec la théorie}
-	
-	Notre implémentation suit une approche de \textbf{descente de gradient stochastique} (SGD) sur la fonctionnelle $\mathcal{E}_\nu(\mu) = \mathrm{SW}^2(\mu, \nu)$.
-	Nous allons nous concentrer d'abord sur le déroulement d'une itération de l'algorithme pour justifier que celui-ci effectue bien une SGD.\\
-	On note $\mu_t$ l'image source après modification à l'itération $t$, tandis que $\nu$ reste fixe puisqu'elle contient l'histogramme de couleurs cible vers lequel on souhaite transporter $\mu$.\\
-	À chaque itération, nous tirons une direction $\theta_t \sim \mathcal{U}(\mathbb{S}^3)$. 
-	En pratique, après avoir trié les projections dans l'ordre croissant, nous obtenons deux tableaux d'indices $\sigma_t$ et $\kappa_t$.\\
-	À l'itération $t$, on considère alors $\sigma_t, \kappa_t \in \mathrm{Perm}(n)$ les permutations qui ordonnent par ordre croissant respectivement les projections $(\langle x_i^{(t)}, \theta_t \rangle)_{i=1}^n$ et $(\langle y_j, \theta_t \rangle)_{j=1}^n$. Ces permutations dépendent donc de $\theta_t$.
-	Pour chaque position $k$ dans l'ordre trié :
+	\subsection{Connection with the theory}
+
+	Our implementation follows a \textbf{stochastic gradient descent} (SGD) approach on the functional $\mathcal{E}_\nu(\mu) = \mathrm{SW}^2(\mu, \nu)$.
+	We first focus on a single iteration of the algorithm to show that it indeed performs SGD.\\
+	We denote by $\mu_t$ the source image after modification at iteration $t$, while $\nu$ stays fixed since it holds the target color histogram toward which we want to transport $\mu$.\\
+	At each iteration, we draw a direction $\theta_t \sim \mathcal{U}(\mathbb{S}^3)$.
+	In practice, sorting the projections in increasing order gives two index arrays $\sigma_t$ and $\kappa_t$.\\
+	At iteration $t$, we thus consider the permutations $\sigma_t, \kappa_t \in \mathrm{Perm}(n)$ that sort in increasing order the projections $(\langle x_i^{(t)}, \theta_t \rangle)_{i=1}^n$ and $(\langle y_j, \theta_t \rangle)_{j=1}^n$, respectively. These permutations therefore depend on $\theta_t$.
+	For each position $k$ in the sorted order:
 	\begin{equation}
 		x_{\sigma_t(k)}^{(t)} \leftarrow x_{\sigma_t(k)}^{(t)} + \bigl(\langle y_{\kappa_t(k)}, \theta_t \rangle - \langle x_{\sigma_t(k)}^{(t)}, \theta_t \rangle\bigr) \theta_t=x^{(t)}_{\sigma_t(k)} + \langle y_{\kappa_t(k)} - x^{(t)}_{\sigma_t(k)}, \theta_t \rangle \theta_t
 		\tag{4}
 		\label{eq:4}
 	\end{equation}
-	Cette mise à jour correspond exactement à une étape de SGD sur $\mathcal{E}_\nu(\mu_t)=\mathcal{E}_\nu(x^{(t)})$. \\
-	\quad On remarque que l'échantillonnage d'un vecteur gaussien $\mathcal{N}(0, I_3)$ suivi d'une normalisation produit une distribution uniforme sur $\mathbb{S}^3$. L'échantillonnage $\theta \sim \mathcal{U}(\mathbb{S}^3)$ permet d'approximer par Monte Carlo l'intégrale définissant le gradient dans \eqref{eq:3} :
+	This update is exactly one SGD step on $\mathcal{E}_\nu(\mu_t)=\mathcal{E}_\nu(x^{(t)})$. \\
+	\quad Note that sampling a Gaussian vector $\mathcal{N}(0, I_3)$ and normalizing it yields a uniform distribution on $\mathbb{S}^3$. Sampling $\theta \sim \mathcal{U}(\mathbb{S}^3)$ provides a Monte Carlo approximation of the integral defining the gradient in \eqref{eq:3}:
 	\[
-	\nabla \mathcal{E}_\nu(x)_i = 2 \int_{\mathbb{S}^3} \langle x_i - y_{\kappa_\theta \circ \sigma_\theta^{-1}(i)}, \theta \rangle \theta \, d\theta 
-	\approx \frac{2}{L} \sum_{\ell=1}^L \langle x_i - y_{\kappa_{\theta_\ell} \circ \sigma_{\theta_\ell}^{-1}(i)}, \theta_\ell \rangle \theta_\ell
+	\nabla \mathcal{E}_\nu(x)_i = 2 \int_{\mathbb{S}^3} \langle x_i - y_{\kappa_\theta \circ \sigma_\theta^{-1}(i)}, \theta \rangle \theta \, d\theta
+	\approx \frac{2}{L} \sum_{\ell=1}^L \langle x_i - y_{\kappa_{\theta_\ell} \circ \sigma_{\theta_\ell}^{-1}(i)}, \theta_\ell \rangle \theta_\ell .
 	\]
-	
-	Et donc on obtient en particulier à une itération $t$ et avec $i = \sigma_t(k)$ (pour reprendre l'indice de $x$ à l'étape de mise à jour \eqref{eq:4}) : 
+
+	In particular, at iteration $t$ and with $i = \sigma_t(k)$ (the index of $x$ in the update step \eqref{eq:4}), we obtain:
 	\[
-	\nabla \mathcal{E}_\nu(x^{(t)})_{\sigma_t(k)} = 2 \int_{\mathbb{S}^3} \langle x_{\sigma_t(k)}^{(t)} - y_{\kappa_t(k)}, \theta \rangle \theta \, d\theta 
+	\nabla \mathcal{E}_\nu(x^{(t)})_{\sigma_t(k)} = 2 \int_{\mathbb{S}^3} \langle x_{\sigma_t(k)}^{(t)} - y_{\kappa_t(k)}, \theta \rangle \theta \, d\theta
 	\approx \frac{2}{L} \sum_{\ell=1}^L \langle x_{\sigma_t(k)}^{(t)} - y_{\kappa_t(k)}, \theta_\ell \rangle \theta_\ell
 	\]
-	(car $\kappa_t \circ \sigma_t^{-1}(\sigma_t(k)) = \kappa_t(k)$)	\\
-	À chaque itération, nous utilisons un seul échantillon ($L=1$) pour l'estimation Monte Carlo, ce qui correspond à la SGD classique. Ainsi, on peut écrire ce gradient comme : 
+	(since $\kappa_t \circ \sigma_t^{-1}(\sigma_t(k)) = \kappa_t(k)$).	\\
+	At each iteration, we use a single sample ($L=1$) for the Monte Carlo estimate, which corresponds to standard SGD. The gradient can thus be written as:
 	\[
-	\nabla \mathcal{E}_{\nu}(x^{(t)})_{\sigma_t(k)} = 2\langle x^{(t)}_{\sigma_t(k)} - y_{\kappa_t(k)}, \theta_t \rangle \theta_t
+	\nabla \mathcal{E}_{\nu}(x^{(t)})_{\sigma_t(k)} = 2\langle x^{(t)}_{\sigma_t(k)} - y_{\kappa_t(k)}, \theta_t \rangle \theta_t .
 	\]
-	
-	Avec $\tau = \frac{1}{2}$, nous retrouvons dans \eqref{eq:4} la mise à jour SGD définie dans \eqref{eq:3} :
+
+	With $\tau = \frac{1}{2}$, we recover in \eqref{eq:4} the SGD update defined in \eqref{eq:3}:
 	\[
 	x^{(t)}_{\sigma_t(k)} \leftarrow x^{(t)}_{\sigma_t(k)} - \tau \nabla \mathcal{E}_\nu(x^{(t)})_{\sigma_t(k)}.
 	\]
-	En effet, en substituant $\nabla \mathcal{E}_\nu(x^{(t)})_{\sigma_t(k)} = 2\langle x^{(t)}_{\sigma_t(k)} - y_{\kappa_t(k)}, \theta_t \rangle \theta_t$ et $\tau = \frac{1}{2}$, on obtient :
+	Indeed, substituting $\nabla \mathcal{E}_\nu(x^{(t)})_{\sigma_t(k)} = 2\langle x^{(t)}_{\sigma_t(k)} - y_{\kappa_t(k)}, \theta_t \rangle \theta_t$ and $\tau = \frac{1}{2}$ gives:
 	\[
 	x^{(t)}_{\sigma_t(k)} \leftarrow x^{(t)}_{\sigma_t(k)} - \frac{1}{2} \cdot 2\langle x^{(t)}_{\sigma_t(k)} - y_{\kappa_t(k)}, \theta_t \rangle \theta_t
 	= x^{(t)}_{\sigma_t(k)} + \langle y_{\kappa_t(k)} - x^{(t)}_{\sigma_t(k)}, \theta_t \rangle \theta_t,
 	\]
-	ce qui est exactement \eqref{eq:4}.
-	
-	\quad Notre implémentation réalise donc bien une descente de gradient stochastique sur la fonctionnelle $\mathrm{SW}^2(\mu, \nu)$. 
-	Chaque itération correspond à une étape de SGD avec pas $\tau = 1/2$, utilisant un estimateur non biaisé du gradient obtenu par échantillonnage Monte Carlo d'une direction uniforme sur $\mathbb{S}^3$.
-	
-	\subsection{Analyse de convergence et résultats}
-	
-	\paragraph*{Courbe de décroissance de l'énergie}
-	Pour valider expérimentalement la convergence de notre algorithme, nous traçons l'évolution de l'énergie
-	$\mathrm{SW}^2(\mu_t, \nu)$ au cours des itérations, c'est-à-dire la distance entre l'histogramme de couleurs de l'image cible et celui de l'image source après $t$ itérations.
-	Nous l'estimons par Monte Carlo sur $K = 10$ directions $\theta_1, \dots, \theta_K$ :
+	which is exactly \eqref{eq:4}.
+
+	\quad Our implementation therefore performs a stochastic gradient descent on the functional $\mathrm{SW}^2(\mu, \nu)$.
+	Each iteration is an SGD step with step size $\tau = 1/2$, using an unbiased gradient estimator obtained by Monte Carlo sampling of a uniform direction on $\mathbb{S}^3$.
+
+	\subsection{Convergence analysis and results}
+
+	\paragraph*{Energy decay curve}
+	To validate the convergence of our algorithm experimentally, we plot the evolution of the energy
+	$\mathrm{SW}^2(\mu_t, \nu)$ over the iterations, that is, the distance between the color histogram of the target image and that of the source image after $t$ iterations.
+	We estimate it by Monte Carlo on $K = 10$ directions $\theta_1, \dots, \theta_K$:
 	\[
 	\mathrm{SW}^2(\mu_t, \nu) \approx \frac{1}{K} \sum_{k=1}^K \sum_{i=1}^n \bigl| \langle x^{(t)}_{\sigma_k(i)} - y_{\kappa_k(i)}, \theta_k \rangle \bigr|^2,
 	\]
-	où $\sigma_k$ et $\kappa_k$ ordonnent les projections sur $\theta_k$. Ces directions sont tirées une seule fois, indépendamment de celles du transport, puis réutilisées à chaque itération. La courbe reflète ainsi l'évolution de $\mu_t$ et non le bruit de l'estimateur.
+	where $\sigma_k$ and $\kappa_k$ sort the projections on $\theta_k$. These directions are drawn once, independently of those of the transport, and reused at every iteration. The curve thus reflects the evolution of $\mu_t$ rather than the noise of the estimator.
 
-	La figure~\ref{fig:convergence} montre deux régimes. L'énergie décroît d'abord rapidement, de $6{,}5 \cdot 10^8$ à $3{,}7 \cdot 10^5$ en 30 itérations, puis plus lentement, jusqu'à $6{,}6 \cdot 10^4$ après 100 itérations. Prolongée jusqu'à 300 itérations, la décroissance se poursuit ($7{,}9 \cdot 10^3$), ce qui est cohérent avec l'absence de minimiseur local évoquée au §\ref{sliced ot}. Pour interpréter ces valeurs, $\sqrt{\mathrm{SW}^2(\mu_t, \nu)/n}$ mesure l'écart quadratique moyen entre projections appariées, en niveaux de couleur. Il passe de 22 niveaux au départ à moins d'un niveau dès 25 itérations, soit sous le pas de quantification d'une image 8 bits.
+	Figure~\ref{fig:convergence} shows two regimes. The energy first decreases quickly, from $6.5 \cdot 10^8$ to $3.7 \cdot 10^5$ in 30 iterations, then more slowly, down to $6.6 \cdot 10^4$ after 100 iterations. Continued up to 300 iterations, the decrease goes on ($7.9 \cdot 10^3$), which is consistent with the absence of local minimizers mentioned in §\ref{sliced ot}. To interpret these values, $\sqrt{\mathrm{SW}^2(\mu_t, \nu)/n}$ measures the root mean square gap between matched projections, in color levels. It goes from 22 levels at the start to less than one level within 25 iterations, which is below the quantization step of an 8-bit image.
 
 	\begin{figure}
 		\centering
 		\includegraphics[width=0.7\textwidth]{sw2_convergence.png}
-		\caption{Énergie $\mathrm{SW}^2(\mu_t, \nu)$ au cours des 100 itérations, en échelle logarithmique, estimée sur 10 directions fixes.}
+		\caption{Energy $\mathrm{SW}^2(\mu_t, \nu)$ over the 100 iterations, on a logarithmic scale, estimated on 10 fixed directions.}
 		\label{fig:convergence}
 	\end{figure}
-	
+
 	\begin{figure}
 		\centering
 		\begin{subfigure}[b]{0.3\textwidth}
 			\centering
 			\includegraphics[width=\linewidth]{pexelA-0.png}
-			\caption{Image source}
+			\caption{Source image}
 			\label{fig:image_source}
 		\end{subfigure}
 		\hfill
 		\begin{subfigure}[b]{0.3\textwidth}
 			\centering
 			\includegraphics[width=\linewidth]{pexelB-0.png}
-			\caption{Image cible}
+			\caption{Target image}
 			\label{fig:image_cible}
 		\end{subfigure}
 		\hfill
 		\begin{subfigure}[b]{0.3\textwidth}
 			\centering
 			\includegraphics[width=\linewidth]{result.png}
-			\caption{Image source après transport}
+			\caption{Source image after transport}
 			\label{fig:image_transport}
 		\end{subfigure}
-		
-		\caption{Résultat du transfert de couleurs par transport optimal par tranches pour 100 itérations. De gauche à droite : l'image source initiale, l'image cible contenant la palette de couleurs désirée, et l'image source après application du transport optimal par tranches. Les images source et cible sont celles fournies avec l'exercice.}
+
+		\caption{Color transfer by sliced optimal transport after 100 iterations. From left to right: the initial source image, the target image holding the desired color palette, and the source image after sliced optimal transport. The source and target images are those provided with the exercise.}
 		\label{fig:resultats_transport}
 	\end{figure}
-	
-	La figure~\ref{fig:resultats_transport} montre le résultat après 100 itérations. La convergence s'observe aussi étape par étape sur l'animation qui accompagne ce document (\texttt{assets/transport.gif} dans le dépôt du projet). Elle présente l'image source au fil des itérations et ses histogrammes RGB, superposés en pointillés à ceux de l'image cible. Entre les itérations 5 et 12, jusqu'à 2\,\% des composantes sont tronquées, ce qui produit un pic transitoire en 0 sur le canal bleu.
-	
+
+	Figure~\ref{fig:resultats_transport} shows the result after 100 iterations. The convergence can also be followed step by step in the animation accompanying this document (\texttt{assets/transport.gif} in the project repository). It shows the source image over the iterations together with its RGB histograms, overlaid on the dashed histograms of the target image. Between iterations 5 and 12, up to 2\% of the components are clipped, which produces a transient peak at 0 in the blue channel.
+
 	\section{Conclusion}
 	Nous avons montré comment le transport optimal par tranches (sliced optimal transport) permet de transférer efficacement la palette de couleurs d'une image cible vers une image source. En modélisant les histogrammes de couleurs comme des mesures discrètes, nous avons formulé ce problème visuel comme un transport optimal, résolu numériquement par une descente de gradient stochastique.
 	

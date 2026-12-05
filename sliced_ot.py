@@ -12,21 +12,24 @@ COLOR_MIN = 0.0
 COLOR_MAX = 255.0
 
 
-def random_direction(dim: int, rng: np.random.Generator) -> np.ndarray:
-    """Draw a direction uniformly on the unit sphere of R^dim.
+def random_directions(
+    n_directions: int, dim: int, rng: np.random.Generator
+) -> np.ndarray:
+    """Draw directions uniformly on the unit sphere of R^dim.
 
     A standard Gaussian vector is isotropic, so normalizing it gives a uniform
     direction.
 
     Args:
+        n_directions: Number of directions K.
         dim: Dimension of the space (3 for RGB colors).
         rng: Random generator.
 
     Returns:
-        Unit vector of shape (dim,).
+        Unit vectors, one per row, shape (K, dim).
     """
-    direction = rng.standard_normal(dim)
-    return direction / np.linalg.norm(direction)
+    directions = rng.standard_normal((n_directions, dim))
+    return directions / np.linalg.norm(directions, axis=1, keepdims=True)
 
 
 def match_by_rank(sorted_target_proj: np.ndarray, n_source: int) -> np.ndarray:
@@ -69,7 +72,7 @@ def sliced_transport_step(
     Returns:
         Advected source points, shape (n, d), clipped to the color range.
     """
-    theta = random_direction(source.shape[1], rng)
+    theta = random_directions(1, source.shape[1], rng)[0]
     source_proj = source @ theta
     sorted_target_proj = np.sort(target @ theta)
 
@@ -90,31 +93,45 @@ def sliced_transport_step(
     return np.clip(advected, COLOR_MIN, COLOR_MAX)
 
 
-def estimate_sw2(
-    source: np.ndarray,
-    target: np.ndarray,
-    n_directions: int,
-    rng: np.random.Generator,
-) -> float:
-    """Estimate the sliced Wasserstein energy SW^2 between two point clouds.
+def matched_target_projections(
+    target: np.ndarray, directions: np.ndarray, n_source: int
+) -> np.ndarray:
+    """Sort the target projections on each direction and pair them with source ranks.
 
-    Monte Carlo average over random directions of the sum, over points, of the
+    Depends only on the target and the directions: when SW^2 is tracked on
+    fixed directions, compute it once and reuse it for every estimate.
+
+    Args:
+        target: Target points, shape (m, d).
+        directions: Unit vectors, shape (K, d).
+        n_source: Number of source points n.
+
+    Returns:
+        Target projection paired with each source rank, per direction,
+        shape (K, n).
+    """
+    sorted_target_proj = np.sort(directions @ target.T, axis=1)
+    return np.stack([match_by_rank(row, n_source) for row in sorted_target_proj])
+
+
+def estimate_sw2(
+    source: np.ndarray, directions: np.ndarray, matched_target_proj: np.ndarray
+) -> float:
+    """Estimate the sliced Wasserstein energy SW^2 on the given directions.
+
+    Monte Carlo average over the directions of the sum, over points, of the
     squared gap between sorted projections. There is no 1/n factor, to match
     the energy used in the report's derivation.
 
     Args:
         source: Source points, shape (n, d).
-        target: Target points, shape (m, d).
-        n_directions: Number of random directions averaged.
-        rng: Random generator used to draw the directions.
+        directions: Unit vectors, shape (K, d).
+        matched_target_proj: Output of matched_target_projections for these
+            directions, shape (K, n).
 
     Returns:
         Estimated SW^2.
     """
-    total = 0.0
-    for _ in range(n_directions):
-        theta = random_direction(source.shape[1], rng)
-        sorted_source_proj = np.sort(source @ theta)
-        matched_target_proj = match_by_rank(np.sort(target @ theta), source.shape[0])
-        total += np.sum((sorted_source_proj - matched_target_proj) ** 2)
-    return float(total / n_directions)
+    sorted_source_proj = np.sort(directions @ source.T, axis=1)
+    squared_gaps = (sorted_source_proj - matched_target_proj) ** 2
+    return float(squared_gaps.sum() / directions.shape[0])

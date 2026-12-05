@@ -62,6 +62,8 @@
 \usepackage{fancyhdr}
 \usepackage{setspace}
 \usepackage{geometry}
+% Author-year citations in square brackets, e.g. [Rabin et al., 2011]
+\usepackage[square]{natbib}
 \usepackage{hyperref}
 \usepackage{bookmark}
 \usepackage{amsmath}
@@ -75,6 +77,7 @@
 \newtheorem*{proposition}{Proposition}
 \newtheorem*{definition}{Définition}
 \renewcommand{\contentsname}{Table des matières}
+\renewcommand{\refname}{Références}
 \DeclareMathOperator*{\argmin}{argmin}
 
 % Configuration de la géométrie de la page
@@ -186,7 +189,7 @@
 	
 	Le transport optimal est un outil mathématique qui permet de transformer une distribution de masse en une autre en minimisant un coût. Formulé initialement par Monge au XVIIIe siècle, puis généralisé par Kantorovich au XXe siècle, ce cadre permet de mesurer et de réaliser des déformations optimales entre des distributions.
 	
-	Ce document vise d'abord à présenter les fondements théoriques du transport optimal, puis à montrer son application concrète au transfert de couleurs d'images. En modélisant les histogrammes de couleurs comme des mesures discrètes, nous utilisons une méthode efficace dite « par tranches » (sliced optimal transport) pour effectuer cette transformation. L'approche combine la théorie du transport optimal avec un algorithme de descente de gradient stochastique, offrant une solution numérique pratique à un problème visuel complexe.
+	Ce document vise d'abord à présenter les fondements théoriques du transport optimal, puis à montrer son application concrète au transfert de couleurs d'images. Les parties 2 et 3 suivent de près \citet{COTFNT}.En modélisant les histogrammes de couleurs comme des mesures discrètes, nous utilisons une méthode efficace dite « par tranches » (sliced optimal transport) pour effectuer cette transformation. L'approche combine la théorie du transport optimal avec un algorithme de descente de gradient stochastique, offrant une solution numérique pratique à un problème visuel complexe.
 	
 	\section{Fondements théoriques du transport optimal}
 	
@@ -264,7 +267,7 @@
 			
 			\item Pour $n = 70$, cela fait environ $10^{100}$ possibilités.
 			
-			\item Lorsque $n \neq m$, une application de Monge peut ne pas exister (par exemple si $n < m$).\cite{COTFNT}
+			\item Lorsque $n \neq m$, une application de Monge peut ne pas exister (par exemple si $n < m$) \citep{COTFNT}.
 		\end{itemize}
 	\end{remark}
 	
@@ -279,7 +282,7 @@
 	qu'une solution mathématiquement satisfaisante fut finalement obtenue.
 	
 	\subsection{Reformulation Kantorovich}
-	L'idée fondamentale de Kantorovich [1942] consiste à assouplir la nature déterministe du transport, à savoir le fait qu'un point source $x_i$ ne peut être assigné qu'à un seul autre point ou emplacement $y_{\sigma_i}$ ou $T(x_i)$. Kantorovich propose plutôt que la masse en tout point $x_i$ puisse être potentiellement répartie entre plusieurs emplacements. Il s'écarte ainsi de l'idée que le transport de masse doit être déterministe pour envisager à la place un transport probabiliste, ce qui permet ce que l'on appelle aujourd'hui le fractionnement de la masse d'une source vers plusieurs cibles. 
+	L'idée fondamentale de \citet{kantorovich1942} consiste à assouplir la nature déterministe du transport, à savoir le fait qu'un point source $x_i$ ne peut être assigné qu'à un seul autre point ou emplacement $y_{\sigma_i}$ ou $T(x_i)$. Kantorovich propose plutôt que la masse en tout point $x_i$ puisse être potentiellement répartie entre plusieurs emplacements. Il s'écarte ainsi de l'idée que le transport de masse doit être déterministe pour envisager à la place un transport probabiliste, ce qui permet ce que l'on appelle aujourd'hui le fractionnement de la masse d'une source vers plusieurs cibles. 
 	
 	\paragraph*{Cadre discret.}
 	Cette flexibilité est encodée en utilisant, au lieu d'une permutation $\sigma$ ou d'une application $T$, une matrice de couplage $P \in \mathbb{R}_+^{n\times m}$, où $P_{i,j}$ décrit la quantité de masse circulant de la case $i$ vers la case $j$, ou de la masse située en $x_i$ vers $y_j$ dans le formalisme des mesures discrètes \eqref{eq:D}. 
@@ -357,7 +360,7 @@
 	
 	Le résultat fondamental, dû à Yann Brenier (1991), s'énonce ainsi :
 	
-	\begin{theorem}[Brenier, 1991]
+	\begin{theorem}[\citealp{brenier1991}]
 		Soient $\mu_0$ et $\mu_1$ deux mesures de probabilité sur $\mathbb{R}^d$ 
 		avec des seconds moments finis, telles que $\mu_0$ est absolument continue par rapport à la mesure de Lebesgue (noté $\mu_0 \ll \mathcal{L}^d$). Alors :
 		
@@ -459,8 +462,8 @@
 	
 	\end{definition}
 	
-	\begin{proposition}[Agueh et Carlier, 2011]
-		Si $X = \mathrm{R}^d$ et pour le coût quadratique $c(x,y) = \|x - y\|^2$, si $\mu_i \ll \mathcal{L}^d$, alors le barycentre de Wasserstein existe et est unique.
+	\begin{proposition}[\citealp{agueh2011}]
+		Si $X = \mathbb{R}^d$ et pour le coût quadratique $c(x,y) = \|x - y\|^2$, si $\mu_i \ll \mathcal{L}^d$, alors le barycentre de Wasserstein existe et est unique.
 	\end{proposition}
 	
 	\section{Approche numérique du transport optimal}
@@ -535,7 +538,7 @@
 	\tag{2}
 	\]
 	
-	où $\odot$ correspond à la multiplication terme à terme des vecteurs (Produit matriciel de Hadamard). Ce problème est connu dans la communauté d'analyse numérique sous le nom de problème de mise à l'échelle de matrices (voir [Nemirovski et Rothblum, 1999] et les références qui y figurent). Une manière intuitive de résoudre ces équations est de les traiter itérativement, en modifiant d'abord $u$ pour qu'il satisfasse le membre de gauche de l'Équation~(2), puis $v$ pour satisfaire son membre de droite. Ces deux mises à jour définissent l'algorithme de Sinkhorn :
+	où $\odot$ correspond à la multiplication terme à terme des vecteurs (Produit matriciel de Hadamard). Ce problème est connu dans la communauté d'analyse numérique sous le nom de problème de mise à l'échelle de matrices (voir \citep{nemirovski1999} et les références qui y figurent). Une manière intuitive de résoudre ces équations est de les traiter itérativement, en modifiant d'abord $u$ pour qu'il satisfasse le membre de gauche de l'Équation~(2), puis $v$ pour satisfaire son membre de droite. Ces deux mises à jour définissent l'algorithme de Sinkhorn :
 	
 	\[
 	u^{(\ell+1)} \overset{\text{déf}}{=} \frac{a}{Kv^{(\ell)}} 
@@ -544,7 +547,7 @@
 	\]
 	
 	initialisé avec un vecteur positif arbitraire $v^{(0)} = \mathbf{1}_m$. L'opérateur de division utilisé ci-dessus entre deux vecteurs doit être compris terme à terme.
-	\begin{theorem}[Sinkhorn 1964]
+	\begin{theorem}[\citealp{sinkhorn1964}]
 		(u,v) converge
 	\end{theorem}
 	Cet algorithme parallélisable qu'on peut bien implémenter et optimiser sur gpu.
@@ -574,7 +577,7 @@
 		\tag{L}
 		\label{eq:L}
 	\end{equation}	
-	et d'après [Rabin et al., 2011; Rabin et al., 2015],
+	et d'après \citep{rabin2011,delon2020},
 	\[
 	P_{\theta,\sharp} \mu = \frac{1}{n} \sum_{i=1}^n \delta_{\langle x_i, \theta \rangle \theta} \]
 		
@@ -594,7 +597,7 @@
 	\[
 	\nabla \mathcal{E}_\nu(x)_i = 2 \int_{\mathbb{S}^d} \langle x_i - y_{\kappa_\theta \circ \sigma_\theta^{-1}(i)}, \theta \rangle \, \theta \, d\theta,
 	\]
-	avec un pas $\tau > 0$ suffisamment petit. Pour rendre la méthode pratique, on peut utiliser une descente de gradient stochastique (SGD), en remplaçant cette intégrale par une somme discrète sur des directions $\theta \in \mathbb{S}^d$ tirées aléatoirement. Le flot (3) peut être interprété comme une implémentation Lagrangienne d'un flot de gradient de Wasserstein (au sens de \S9.3 p.149 de \cite{COTFNT}) de la fonction $\mu \mapsto \mathrm{SW}(\mu, \nu)^2$. Numériquement, on constate que ce flot n'a pas de minimiseur local et converge donc vers $\mu = \nu$. L'intérêt du solveur Lagrangien est qu'à convergence (c'est-à-dire lorsque $\mu$ est suffisamment proche de $\nu$), il définit un appariement (similaire à une application de Monge) entre les deux distributions. Cette méthode a été utilisée avec succès pour le transfert de couleurs et la synthèse de textures dans [Rabin et al., 2011] et est liée à l'approche de minimisation alternée détaillée dans [Pitié et al., 2007].
+	avec un pas $\tau > 0$ suffisamment petit. Pour rendre la méthode pratique, on peut utiliser une descente de gradient stochastique (SGD), en remplaçant cette intégrale par une somme discrète sur des directions $\theta \in \mathbb{S}^d$ tirées aléatoirement. Le flot (3) peut être interprété comme une implémentation Lagrangienne d'un flot de gradient de Wasserstein (au sens de \S9.3 p.149 de \citet{COTFNT}) de la fonction $\mu \mapsto \mathrm{SW}(\mu, \nu)^2$. Numériquement, on constate que ce flot n'a pas de minimiseur local et converge donc vers $\mu = \nu$. L'intérêt du solveur Lagrangien est qu'à convergence (c'est-à-dire lorsque $\mu$ est suffisamment proche de $\nu$), il définit un appariement (similaire à une application de Monge) entre les deux distributions. Cette méthode a été utilisée avec succès pour le transfert de couleurs et la synthèse de textures dans \citep{rabin2011} et est liée à l'approche de minimisation alternée détaillée dans \citep{pitie2007}.
 	
 	Il est simple d'étendre ce schéma Lagrangien pour calculer des barycentres «~sliced~» approchés de mesures, en imitant la définition de Fréchet des barycentres de Wasserstein \eqref{eq:wasserstein_barycenter} et en minimisant
 	\[
@@ -606,10 +609,12 @@
 	\quad \text{et} \quad
 	\nabla \mathcal{E}(x) = \sum_s \lambda_s \nabla \mathcal{E}_{\nu_s}(x),
 	\]
-	par descente de gradient en utilisant la formule \eqref{eq:3} pour calculer $\nabla \mathcal{E}_{\nu_s}(x)$ (couplée à un échantillonnage aléatoire de la direction $\theta$). \cite{COTFNT}
+	par descente de gradient en utilisant la formule \eqref{eq:3} pour calculer $\nabla \mathcal{E}_{\nu_s}(x)$ (couplée à un échantillonnage aléatoire de la direction $\theta$) \citep{COTFNT}.
 
 	\section{Implémentation du transport optimal par tranches pour le transfert de couleurs}
-	
+
+	Cette partie met en œuvre l'exercice de \citet{coeurjolly2020}, qui propose de réaliser le transfert de couleurs par transport optimal par tranches. L'algorithme obtenu est une variante de l'algorithme itératif de transfert de distributions de \citet{pitie2005}.
+
 	\subsection{Cadre et modélisation}
 	
 	Dans notre application au transfert de couleurs, une image est représentée comme une mesure atomique dans l'espace RGB (correspondant donc à l'écriture de la discrétisation Lagrangienne de §\ref{sliced ot}). Soient :
@@ -627,7 +632,7 @@
 	
 	Notre implémentation suit une approche de \textbf{descente de gradient stochastique} (comme vu dans le paragraphe §\ref{sliced ot}) sur la fonctionnelle \[\mathcal{E}_\nu(\mu) = 
 	\operatorname{SW}^2(\mu, \nu) = \int_{\mathbb{S}^{3}} \left( \sum_{i=1}^{n} \bigl| \langle x_{\sigma_\theta(i)} - y_{\kappa_\theta(i)}, \theta \rangle \bigr|^2 \right) d\theta \mathrel{\mathop{\approx}_{\mathrm{Monte Carlo}}} \frac{1}{T} \sum_{t=1}^T \sum_{i=1}^n \bigl| \langle x_{\sigma_{\theta_t}(i)} - y_{\kappa_{\theta_t}(i)}, \theta_t \rangle \bigr|^2 .
-	\] où t indique la valeur à la t-ième itération (\href{https://helios2.mi.parisdescartes.fr/~jdelon/enseignement/cours_image_m2/COURS_M2_color-transfer.pdf}{Cf page "Assignment with Slice OT"}). 
+	\] où t indique la valeur à la t-ième itération \citep[voir la page « Assignment with Sliced OT »]{delon2020}. 
 	Notons $x = (x_1, \dots, x_n) \in \mathbb{R}^{n \times 3}$ les positions des pixels et $\mu$ la mesure associée. De même pour y fixé, $y = (y_1, \dots, y_n) \in \mathbb{R}^{n \times 3}$ et $\nu$ la mesure associée. 
 	Cette fonctionnelle s'écrit indifféremment :
 	\[
@@ -764,7 +769,7 @@
 	On pourrait aussi envisager de généraliser le transport au cas des images de tailles différentes avec par exemple une approche de transport partiel.
 	
 	
-	\bibliographystyle{plain}  % You can also use: unsrt, mu, abbrv
+	\bibliographystyle{plainnat}
 	\bibliography{references}  % Name of your .bib file (without extension)
 	
 \end{document}

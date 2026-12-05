@@ -34,7 +34,7 @@ The results are written to `outputs/`:
 - `transport.gif`: the image and its RGB histograms after each iteration, with the target histograms dashed;
 - `sw2_convergence.png`: the sliced Wasserstein energy along the iterations.
 
-Options: `--iterations N` (default 100), `--seed S` (default 0; a given seed always gives the same result) and `--output-dir DIR`. The two images may have different sizes. The default run takes about 75 s on a 4-core laptop CPU (Ryzen 5 2500U).
+Options: `--iterations N` (default 100), `--seed S` (default 0; a given seed always gives the same result) and `--output-dir DIR`. The two images may have different sizes. The default run takes about a minute on a 4-core laptop CPU (Ryzen 5 2500U).
 
 ## How it works
 

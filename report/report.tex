@@ -144,7 +144,7 @@
 			
 			\vspace{0.5cm}
 			\LARGE
-			\textbf{Rapport «Transport optimal»}
+			\textbf{Rapport « Transport optimal »}
 			
 			
 			
@@ -223,7 +223,7 @@
 		Les applications $T$ vérifiant $T_{\#}\mu = \nu$ sont appelées applications de transport admissibles.
 	\end{definition}
 	
-	Néanmoins, le problème ainsi posé n'admet pas, a priori, de solution. En effet, il faut s'assurer qu'il existe des applications de transport, ce qui est faux en général : il suffit que $\mu$ soit une masse de Dirac et $\nu$ une mesure atomique dont le support est de cardinal au moins 2 pour que de tels applications de transports n'existent pas. Ceci conduit à une autre formulation, distincte, du problème du transport optimal que nous traiterons dans la prochaine partie sur Kantorovich.
+	Néanmoins, le problème ainsi posé n'admet pas, a priori, de solution. En effet, il faut s'assurer qu'il existe des applications de transport, ce qui est faux en général : il suffit que $\mu$ soit une masse de Dirac et $\nu$ une mesure atomique dont le support est de cardinal au moins 2 pour que de telles applications de transport n'existent pas. Ceci conduit à une autre formulation, distincte, du problème du transport optimal que nous traiterons dans la prochaine partie sur Kantorovich.
 	
 	\paragraph{Cas discret et problème d'affectation.}
 	
@@ -278,7 +278,7 @@
 	permettant de fractionner la masse et garantissant toujours l'existence d'une solution.
 	
 	Historiquement, l'Académie des Sciences avait offert un prix pour la résolution du problème de Monge. 
-	C'est avec la formulation de Kantorovich (qui lui valut le prix Nobel d'Économie en 1975) 
+	C'est avec la formulation de Kantorovich (qui lui valut le prix Nobel d'économie en 1975) 
 	qu'une solution mathématiquement satisfaisante fut finalement obtenue.
 	
 	\subsection{Reformulation Kantorovich}
@@ -298,7 +298,7 @@
 		\right\}
 		\]
 		
-		où nous avons utilisé la notation matricielle-vectorielle suivante des contraintes marginales:
+		où nous avons utilisé la notation matricielle-vectorielle suivante des contraintes marginales :
 		
 		\[
 		P\mathbf{1}_m = \left(\sum_j P_{i,j}\right)_{i} \in \mathbb{R}^n
@@ -328,7 +328,7 @@
 		\label{fig:two_images}
 	\end{figure}
 	\paragraph*{Problème de Kantorovich} 
-	Déterminer P, matrice de couplage telle que :
+	Déterminer $P$, matrice de couplage telle que :
 	\begin{equation}
 		L_C(a, b) \overset{\text{déf}}{=} \min_{P \in U(a,b)} \langle C, P \rangle = \min_{P \in U(a,b)} \sum_{i,j} C_{i,j} P_{i,j} = \min_{P \in U(a,b)} \sum_{i,j} d(x_i, y_j)^p P_{i,j}
 		\tag{Kd}
@@ -348,11 +348,11 @@
 	\end{definition}	
 	
 	\paragraph*{Problème de Kantorovich} 
-	De manière générale,de déterminer $\gamma$ une mesure sur $X \times Y$ réalisant :
+	De manière générale, il s'agit de déterminer une mesure $\gamma$ sur $X \times Y$ réalisant :
 	\[
 	\inf_{\gamma \in \Pi(\mu,\nu)} \int_{X \times Y} c(x,y) \, d\gamma(x,y).
 	\]
-	où $c$ est le coùt de transport on peut encore prendre c comme la distance entre x et y en toute généralité.
+	où $c$ est le coût de transport. On peut encore prendre $c$ comme la distance entre $x$ et $y$ en toute généralité.
 	
 	Pour le coût quadratique $c(x, y) = \|x - y\|^2$, le problème de transport optimal admet une structure particulière qui permet d'obtenir des résultats d'existence et d'unicité.
 	
@@ -390,7 +390,7 @@
 		\end{enumerate}
 	\end{theorem}
 	
-	\subsection{Distance wasserstein}
+	\subsection{Distance de Wasserstein}
 	
 	Nous nous intéressons au cas des mesures atomiques sur des espaces vectoriels de dimension finie. Dans toute la suite, on fixe un $d \in \mathbb{N}$ et considère deux mesures $\mu$ et $\nu$ atomiques sur $\mathbb{R}^d$ (définies comme dans \eqref{eq:D}) de supports respectifs $X = \{x_1, \dots, x_n\}$ et $Y = \{y_1, \dots, y_m\}$, et de même masse finie. On note $a_i$ les masses affectées aux $x_i$ et $b_j$ les masses affectées aux $y_j$.
 	
@@ -417,7 +417,7 @@
 		\[
 		\begin{cases}
 			\Gamma \mathbf{1}_m = (a_1, \dots, a_n)^\top,\\[4pt]
-			\Gamma^\top \mathbf{1}_n = (b_1, \dots, b_m).
+			\Gamma^\top \mathbf{1}_n = (b_1, \dots, b_m)^\top.
 		\end{cases}
 		\]
 		On remarque que $\Gamma = P$.
@@ -448,8 +448,8 @@
 
 	\subsection{Barycentres de Wasserstein}
 	\begin{definition}[Barycentre de Wasserstein]
-	Soient $(\mu_i)_{i \in \{1,\dots,S\}}$ des mesures de probabilité sur $X$ 
-	et des poids $(\lambda_i)_{i \in \{1,\dots,S\}}$ avec $\lambda_s \geq 0$ et $\sum_s \lambda_s = 1$.
+	Soient $(\mu_s)_{s \in \{1,\dots,S\}}$ des mesures de probabilité sur $X$ 
+	et des poids $(\lambda_s)_{s \in \{1,\dots,S\}}$ avec $\lambda_s \geq 0$ et $\sum_s \lambda_s = 1$.
 	
 	On définit le problème de barycentre de Wasserstein de $(\mu_s)_{s \in \{1,\dots,S\}}$ sur un espace $X$ par :
 	
@@ -463,7 +463,7 @@
 	\end{definition}
 	
 	\begin{proposition}[\citealp{agueh2011}]
-		Si $X = \mathbb{R}^d$ et pour le coût quadratique $c(x,y) = \|x - y\|^2$, si $\mu_i \ll \mathcal{L}^d$, alors le barycentre de Wasserstein existe et est unique.
+		Si $X = \mathbb{R}^d$ et pour le coût quadratique $c(x,y) = \|x - y\|^2$, si $\mu_s \ll \mathcal{L}^d$, alors le barycentre de Wasserstein existe et est unique.
 	\end{proposition}
 	
 	\section{Approche numérique du transport optimal}
@@ -474,7 +474,7 @@
 	H(P) \overset{\text{déf}}{=} - \sum_{i,j} P_{i,j} (\log(P_{i,j}) - 1),
 	\]
 	avec une définition analogue pour les vecteurs, avec la convention que $H(a) = -\infty$ si l'une des composantes $a_j$ est nulle ou négative. La fonction $H$ est $1$-fortement concave, car son hessien vaut $\partial^2 H(P) = -\operatorname{diag}(1/P_{i,j})$ et $P_{i,j} \leq 1$. L'idée de la régularisation entropique du transport optimal est d'utiliser $-H$ comme fonction de régularisation pour obtenir des solutions approchées au problème de transport original \eqref{eq:KantoDiscret} :
-	\paragraph*{Problème de Schrodinger}
+	\paragraph*{Problème de Schrödinger}
 	\begin{equation}
 		L_C^\varepsilon(a, b) \overset{\text{déf}}{=} \min_{P \in U(a,b)} \langle P, C \rangle - \varepsilon H(P).
 		\tag{S}
@@ -483,7 +483,7 @@
 	
 	Comme l'objectif est une fonction $\varepsilon$-fortement convexe, le problème \eqref{eq:S} admet une unique solution optimale.
 	
-	Le résultat suivant entraîne des résultats de rapidité d'éxecution et de stabilité des solutions des algorithmes du problème optimal.
+	Le résultat suivant entraîne des résultats de rapidité d'exécution et de stabilité des solutions des algorithmes du problème optimal.
 	
 	\begin{proposition}[Convergence avec $\varepsilon$]\label{prop:convergence_epsilon}
 		L'unique solution $P_\varepsilon$ de \eqref{eq:S} converge, lorsque $\varepsilon \to 0$, vers la solution optimale d'entropie maximale dans l'ensemble des solutions optimales du problème de Kantorovich, à savoir
@@ -502,10 +502,10 @@
 	
 	\subsection{Algorithme de Sinkhorn}
 	
-	La proposition suivante montre que la solution du problème de Schrodinger \eqref{eq:S} admet une forme spécifique, qui peut
+	La proposition suivante montre que la solution du problème de Schrödinger \eqref{eq:S} admet une forme spécifique, qui peut
 	être paramétrisée à l'aide de $n + m$ variables. Cette paramétrisation est donc essentiellement
 	duale, au sens où un couplage $P$ dans $U(a, b)$ possède $nm$ variables mais seulement $n + m$ contraintes.
-	On effectue de l'optimisation convexe sous contraintes, on introduit un multiplieur de lagrange sur les deux contraintes et on obtient le résultat suivant en appliquant la dualité de lagrange.
+	On effectue de l'optimisation convexe sous contraintes, on introduit un multiplicateur de Lagrange sur les deux contraintes et on obtient le résultat suivant en appliquant la dualité de Lagrange.
 	\begin{proposition}
 		La solution unique $P \in U(a,b)$ du problème \eqref{eq:S} s'écrit
 		\[
@@ -538,7 +538,7 @@
 	\tag{2}
 	\]
 	
-	où $\odot$ correspond à la multiplication terme à terme des vecteurs (Produit matriciel de Hadamard). Ce problème est connu dans la communauté d'analyse numérique sous le nom de problème de mise à l'échelle de matrices (voir \citep{nemirovski1999} et les références qui y figurent). Une manière intuitive de résoudre ces équations est de les traiter itérativement, en modifiant d'abord $u$ pour qu'il satisfasse le membre de gauche de l'Équation~(2), puis $v$ pour satisfaire son membre de droite. Ces deux mises à jour définissent l'algorithme de Sinkhorn :
+	où $\odot$ correspond à la multiplication terme à terme des vecteurs (produit matriciel de Hadamard). Ce problème est connu dans la communauté d'analyse numérique sous le nom de problème de mise à l'échelle de matrices (voir \citep{nemirovski1999} et les références qui y figurent). Une manière intuitive de résoudre ces équations est de les traiter itérativement, en modifiant d'abord $u$ pour qu'il satisfasse le membre de gauche de l'Équation~(2), puis $v$ pour satisfaire son membre de droite. Ces deux mises à jour définissent l'algorithme de Sinkhorn :
 	
 	\[
 	u^{(\ell+1)} \overset{\text{déf}}{=} \frac{a}{Kv^{(\ell)}} 
@@ -548,9 +548,9 @@
 	
 	initialisé avec un vecteur positif arbitraire $v^{(0)} = \mathbf{1}_m$. L'opérateur de division utilisé ci-dessus entre deux vecteurs doit être compris terme à terme.
 	\begin{theorem}[\citealp{sinkhorn1964}]
-		(u,v) converge
+		$(u, v)$ converge
 	\end{theorem}
-	Cet algorithme parallélisable qu'on peut bien implémenter et optimiser sur gpu.
+	Cet algorithme est parallélisable, ce qui permet de bien l'implémenter et l'optimiser sur GPU.
 	
 		
 	\subsection{Sliced optimal transport}
@@ -565,12 +565,12 @@
 		\mathrm{SW}^2(\mu, \nu) \overset{\text{déf}}{=} 
 		\int_{\mathbb{S}^{d}} W_2^2(P_{\theta,\sharp}\mu, P_{\theta,\sharp}\nu) \, d\theta,
 		\]
-		avec $\mathbb{S}^{d} = \{\theta \in \mathbb{R}^d : \|\theta\| = 1\}$ la sphère unité de dimension d et 
+		avec $\mathbb{S}^{d} = \{\theta \in \mathbb{R}^d : \|\theta\| = 1\}$ la sphère unité de dimension $d$ et 
 		$P_\theta(x) = \langle \theta, x \rangle$ la projection sur la direction $\theta$ et
 		où $W_2$ est la distance de Wasserstein d'ordre 2 correspondant au coût quadratique.
 	\end{definition}
 	
-	\paragraph*{Discrétisation Lagrangienne et descente de gradient stochastique.}
+	\paragraph*{Discrétisation lagrangienne et descente de gradient stochastique.}
 	L'avantage de la fonctionnelle SW est que les distances de Wasserstein 1D sont simples à calculer. Dans le cas particulier où $m = n$ et
 	\begin{equation}
 		\mu = \frac{1}{n} \sum_{i=1}^{n} \delta_{x_i}, \quad \nu = \frac{1}{n} \sum_{i=1}^{n} \delta_{y_i}, 
@@ -585,7 +585,7 @@
 	\[
 	\operatorname{SW}^2(\mu, \nu) = \int_{\mathbb{S}^{d}} \left( \sum_{i=1}^{n} \bigl| \langle x_{\sigma_\theta(i)} - y_{\kappa_\theta(i)}, \theta \rangle \bigr|^2 \right) d\theta,
 	\]
-	où $\sigma_\theta \in \operatorname{Perm}(n)$ sont les permutations qui ordonnent respectivement $(\langle x_i, \theta \rangle)_i$ et $(\langle y_i, \theta \rangle)_i$ par ordre croissant.
+	où $\sigma_\theta, \kappa_\theta \in \operatorname{Perm}(n)$ sont les permutations qui ordonnent respectivement $(\langle x_i, \theta \rangle)_i$ et $(\langle y_i, \theta \rangle)_i$ par ordre croissant.
 	
 	En fixant le vecteur $y$, la fonction $\mathcal{E}_\nu(x) \overset{\text{déf}}{=} \mathrm{SW}^2(\mu, \nu)$ est lisse (régulière), et on peut utiliser cette fonction pour définir une application par descente de gradient :
 	\begin{equation}
@@ -597,13 +597,13 @@
 	\[
 	\nabla \mathcal{E}_\nu(x)_i = 2 \int_{\mathbb{S}^d} \langle x_i - y_{\kappa_\theta \circ \sigma_\theta^{-1}(i)}, \theta \rangle \, \theta \, d\theta,
 	\]
-	avec un pas $\tau > 0$ suffisamment petit. Pour rendre la méthode pratique, on peut utiliser une descente de gradient stochastique (SGD), en remplaçant cette intégrale par une somme discrète sur des directions $\theta \in \mathbb{S}^d$ tirées aléatoirement. Le flot (3) peut être interprété comme une implémentation Lagrangienne d'un flot de gradient de Wasserstein (au sens de \S9.3 p.149 de \citet{COTFNT}) de la fonction $\mu \mapsto \mathrm{SW}(\mu, \nu)^2$. Numériquement, on constate que ce flot n'a pas de minimiseur local et converge donc vers $\mu = \nu$. L'intérêt du solveur Lagrangien est qu'à convergence (c'est-à-dire lorsque $\mu$ est suffisamment proche de $\nu$), il définit un appariement (similaire à une application de Monge) entre les deux distributions. Cette méthode a été utilisée avec succès pour le transfert de couleurs et la synthèse de textures dans \citep{rabin2011} et est liée à l'approche de minimisation alternée détaillée dans \citep{pitie2007}.
+	avec un pas $\tau > 0$ suffisamment petit. Pour rendre la méthode pratique, on peut utiliser une descente de gradient stochastique (SGD), en remplaçant cette intégrale par une somme discrète sur des directions $\theta \in \mathbb{S}^d$ tirées aléatoirement. Le flot (3) peut être interprété comme une implémentation lagrangienne d'un flot de gradient de Wasserstein (au sens de \S9.3 p.149 de \citet{COTFNT}) de la fonction $\mu \mapsto \mathrm{SW}(\mu, \nu)^2$. Numériquement, on constate que ce flot n'a pas de minimiseur local et converge donc vers $\mu = \nu$. L'intérêt du solveur lagrangien est qu'à convergence (c'est-à-dire lorsque $\mu$ est suffisamment proche de $\nu$), il définit un appariement (similaire à une application de Monge) entre les deux distributions. Cette méthode a été utilisée avec succès pour le transfert de couleurs et la synthèse de textures dans \citep{rabin2011} et est liée à l'approche de minimisation alternée détaillée dans \citep{pitie2007}.
 	
-	Il est simple d'étendre ce schéma Lagrangien pour calculer des barycentres «~sliced~» approchés de mesures, en imitant la définition de Fréchet des barycentres de Wasserstein \eqref{eq:wasserstein_barycenter} et en minimisant
+	Il est simple d'étendre ce schéma lagrangien pour calculer des barycentres «~sliced~» approchés de mesures, en imitant la définition de Fréchet des barycentres de Wasserstein \eqref{eq:wasserstein_barycenter} et en minimisant
 	\[
 	\min_{\alpha \in \mathcal{M}_1^+(\mathcal{X})} \sum_{s=1}^S \lambda_s \, \mathrm{SW}^2(\alpha, \nu_s),
 	\]
-	pour un ensemble donné de mesures d'entrée $(\nu_s)_{s=1}^S$. En utilisant une discrétisation Lagrangienne de la forme \eqref{eq:L} à la fois pour $\alpha$ et pour les $(\nu_s)_s$, on peut effectuer la minimisation non convexe sur les positions $x = (x_i)_i$ :
+	pour un ensemble donné de mesures d'entrée $(\nu_s)_{s=1}^S$. En utilisant une discrétisation lagrangienne de la forme \eqref{eq:L} à la fois pour $\alpha$ et pour les $(\nu_s)_s$, on peut effectuer la minimisation non convexe sur les positions $x = (x_i)_i$ :
 	\[
 	\min_x \mathcal{E}(x) = \sum_s \lambda_s \mathcal{E}_{\nu_s}(x),
 	\quad \text{et} \quad
@@ -617,7 +617,7 @@
 
 	\subsection{Cadre et modélisation}
 	
-	Dans notre application au transfert de couleurs, une image est représentée comme une mesure atomique dans l'espace RGB (correspondant donc à l'écriture de la discrétisation Lagrangienne de §\ref{sliced ot}). Soient :
+	Dans notre application au transfert de couleurs, une image est représentée comme une mesure atomique dans l'espace RGB (correspondant donc à l'écriture de la discrétisation lagrangienne de §\ref{sliced ot}). Soient :
 	
 	\begin{itemize}
 		\item $\mu = \frac{1}{n} \sum_{i=1}^n \delta_{x_i}$ : mesure associée à l'image source de $n$ pixels
@@ -631,21 +631,21 @@
 	\subsection{Principe algorithmique}
 	\label{subsec:algo}
 	
-	Notre implémentation suit une approche de \textbf{descente de gradient stochastique} (comme vu dans le paragraphe §\ref{sliced ot}) sur la fonctionnelle \[\mathcal{E}_\nu(\mu) = 
+	Notre implémentation suit une approche de \textbf{descente de gradient stochastique} (comme vu au §\ref{sliced ot}) sur la fonctionnelle \[\mathcal{E}_\nu(\mu) = 
 	\operatorname{SW}^2(\mu, \nu) = \int_{\mathbb{S}^{3}} \left( \sum_{i=1}^{n} \bigl| \langle x_{\sigma_\theta(i)} - y_{\kappa_\theta(i)}, \theta \rangle \bigr|^2 \right) d\theta \mathrel{\mathop{\approx}_{\mathrm{Monte Carlo}}} \frac{1}{T} \sum_{t=1}^T \sum_{i=1}^n \bigl| \langle x_{\sigma_{\theta_t}(i)} - y_{\kappa_{\theta_t}(i)}, \theta_t \rangle \bigr|^2 .
-	\] où t indique la valeur à la t-ième itération \citep[voir la page « Assignment with Sliced OT »]{delon2020}. 
-	Notons $x = (x_1, \dots, x_n) \in \mathbb{R}^{n \times 3}$ les positions des pixels et $\mu$ la mesure associée. De même pour y fixé, $y = (y_1, \dots, y_n) \in \mathbb{R}^{n \times 3}$ et $\nu$ la mesure associée. 
+	\] où $t$ indique la valeur à la $t$-ième itération \citep[voir la page « Assignment with Sliced OT »]{delon2020}. 
+	Notons $x = (x_1, \dots, x_n) \in \mathbb{R}^{n \times 3}$ les positions des pixels et $\mu$ la mesure associée. De même, pour $y$ fixé, $y = (y_1, \dots, y_n) \in \mathbb{R}^{n \times 3}$ et $\nu$ la mesure associée. 
 	Cette fonctionnelle s'écrit indifféremment :
 	\[
 	\mathcal{E}_\nu(x) = \mathcal{E}_\nu(\mu) = \mathrm{SW}^2(\mu, \nu).
 	\]
 	
-	À l'itération $t$, avec $x^{(t)}$ les positions courantes, nous minimisons $E_\nu(x^{(t)})$ par SGD.
+	À l'itération $t$, avec $x^{(t)}$ les positions courantes, nous minimisons $\mathcal{E}_\nu(x^{(t)})$ par SGD.
 	L'algorithme procède itérativement selon les étapes suivantes :
 	
 	\begin{algorithmic}[1]
 		\For{chaque itération $t = 1, \dots, T$}
-		\State {1. Échantillonnage d'une direction} : $\theta \sim \mathcal{U}(\mathbb{S}^3)$ (car on note $\theta_t = Z / \|Z\|$ où $Z \sim \mathcal{N}(0, I_3)$)
+		\State {1. Échantillonnage d'une direction} : $\theta_t \sim \mathcal{U}(\mathbb{S}^3)$ (car on note $\theta_t = Z / \|Z\|$ où $Z \sim \mathcal{N}(0, I_3)$)
 		\State {2. Projection et tri} : 
 		\State \quad Calculer $p_i^x = \langle x_i, \theta_t \rangle$ et $p_i^y = \langle y_i, \theta_t \rangle$ (composantes des vecteurs $p^x$ et $p^y$)
 		\State \quad Trier pour obtenir deux listes $\sigma = \mathrm{argsort}(p^x)$ et $\kappa = \mathrm{argsort}(p^y)$
@@ -658,7 +658,7 @@
 		\EndFor
 		
 	\end{algorithmic}
-	Où $p^x_{\sigma(k)}$ et $p^y_{\kappa(k)}$ désigne les valeurs de $p^x$ et $p^y$ triées dans l'ordre croissant.\\
+	Où $p^x_{\sigma(k)}$ et $p^y_{\kappa(k)}$ désignent les valeurs de $p^x$ et $p^y$ triées dans l'ordre croissant.\\
 	(notation) On peut voir de façon équivalente $\sigma$ et $\kappa$ comme des permutations au lieu de tableaux d'indices. Auquel cas on note par exemple $\sigma(k)$ plutôt que $\sigma[k]$.
 
 	\paragraph*{Images de tailles différentes.}
@@ -669,32 +669,32 @@
 
 	\subsection{Correspondance avec la théorie}
 	
-	Notre implémentation suit une approche de \textbf{descente de gradient stochastique}(SGD) sur la fonctionnelle $\mathcal{E}_\nu(\mu) = \mathrm{SW}^2(\mu, \nu)$.
+	Notre implémentation suit une approche de \textbf{descente de gradient stochastique} (SGD) sur la fonctionnelle $\mathcal{E}_\nu(\mu) = \mathrm{SW}^2(\mu, \nu)$.
 	Nous allons nous concentrer d'abord sur le déroulement d'une itération de l'algorithme pour justifier que celui-ci effectue bien une SGD.\\
 	On note $\mu_t$ l'image source après modification à l'itération $t$, tandis que $\nu$ reste fixe puisqu'elle contient l'histogramme de couleurs cible vers lequel on souhaite transporter $\mu$.\\
 	À chaque itération, nous tirons une direction $\theta_t \sim \mathcal{U}(\mathbb{S}^3)$. 
 	En pratique, après avoir trié les projections dans l'ordre croissant, nous obtenons deux tableaux d'indices $\sigma_t$ et $\kappa_t$.\\
 	À l'itération $t$, on considère alors $\sigma_t, \kappa_t \in \mathrm{Perm}(n)$ les permutations qui ordonnent par ordre croissant respectivement les projections $(\langle x_i^{(t)}, \theta_t \rangle)_{i=1}^n$ et $(\langle y_j, \theta_t \rangle)_{j=1}^n$. Ces permutations dépendent donc de $\theta_t$.
-	Pour chaque position k dans l'ordre trié :
+	Pour chaque position $k$ dans l'ordre trié :
 	\begin{equation}
 		x_{\sigma_t(k)}^{(t)} \leftarrow x_{\sigma_t(k)}^{(t)} + \bigl(\langle y_{\kappa_t(k)}, \theta_t \rangle - \langle x_{\sigma_t(k)}^{(t)}, \theta_t \rangle\bigr) \theta_t=x^{(t)}_{\sigma_t(k)} + \langle y_{\kappa_t(k)} - x^{(t)}_{\sigma_t(k)}, \theta_t \rangle \theta_t
 		\tag{4}
 		\label{eq:4}
 	\end{equation}
 	Cette mise à jour correspond exactement à une étape de SGD sur $\mathcal{E}_\nu(\mu_t)=\mathcal{E}_\nu(x^{(t)})$. \\
-	\quad On remarque que l'échantillonnage d'un vecteur gaussien $\mathcal{N}(0, I_3)$ suivi d'une normalisation produit une distribution uniforme sur $\mathbb{S}^3$. L'échantillonnage $\theta \sim \mathcal{U}(\mathbb{S}^3)$ permet d'approximer par Monte Carlo l'intégrale définissant le gradient dans \eqref{eq:3} : :
+	\quad On remarque que l'échantillonnage d'un vecteur gaussien $\mathcal{N}(0, I_3)$ suivi d'une normalisation produit une distribution uniforme sur $\mathbb{S}^3$. L'échantillonnage $\theta \sim \mathcal{U}(\mathbb{S}^3)$ permet d'approximer par Monte Carlo l'intégrale définissant le gradient dans \eqref{eq:3} :
 	\[
 	\nabla \mathcal{E}_\nu(x)_i = 2 \int_{\mathbb{S}^3} \langle x_i - y_{\kappa_\theta \circ \sigma_\theta^{-1}(i)}, \theta \rangle \theta \, d\theta 
 	\approx \frac{2}{L} \sum_{\ell=1}^L \langle x_i - y_{\kappa_{\theta_\ell} \circ \sigma_{\theta_\ell}^{-1}(i)}, \theta_\ell \rangle \theta_\ell
 	\]
 	
-	Et donc on obtient en particulier à une itération t et avec $i = \sigma_t(k)$ (pour reprendre l'indice de $x$ à l'étape de mise à jour \eqref{eq:4}) : 
+	Et donc on obtient en particulier à une itération $t$ et avec $i = \sigma_t(k)$ (pour reprendre l'indice de $x$ à l'étape de mise à jour \eqref{eq:4}) : 
 	\[
 	\nabla \mathcal{E}_\nu(x^{(t)})_{\sigma_t(k)} = 2 \int_{\mathbb{S}^3} \langle x_{\sigma_t(k)}^{(t)} - y_{\kappa_t(k)}, \theta \rangle \theta \, d\theta 
 	\approx \frac{2}{L} \sum_{\ell=1}^L \langle x_{\sigma_t(k)}^{(t)} - y_{\kappa_t(k)}, \theta_\ell \rangle \theta_\ell
 	\]
 	(car $\kappa_t \circ \sigma_t^{-1}(\sigma_t(k)) = \kappa_t(k)$)	\\
-	À chaque itération, nous utilisons un seul échantillon ($L=1$) pour l'estimation Monte Carlo, ce qui correspond à la SGD classique. et ainsi on peut écrire ce gradient comme : 
+	À chaque itération, nous utilisons un seul échantillon ($L=1$) pour l'estimation Monte Carlo, ce qui correspond à la SGD classique. Ainsi, on peut écrire ce gradient comme : 
 	\[
 	\nabla \mathcal{E}_{\nu}(x^{(t)})_{\sigma_t(k)} = 2\langle x^{(t)}_{\sigma_t(k)} - y_{\kappa_t(k)}, \theta_t \rangle \theta_t
 	\]

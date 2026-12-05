@@ -360,7 +360,7 @@
 		with finite second moments, such that $\mu_0$ is absolutely continuous with respect to the Lebesgue measure (denoted $\mu_0 \ll \mathcal{L}^d$). Then
 
 		\begin{enumerate}
-			\item There exists a unique convex function $\psi : \mathbb{R}^d \to \mathbb{R} \cup \{+\infty\}$ such that the optimal transport map $T$ of the Monge problem is given by
+			\item There exists a convex function $\psi : \mathbb{R}^d \to \mathbb{R} \cup \{+\infty\}$, unique up to an additive constant, such that the optimal transport map $T$ of the Monge problem is given by
 			\[
 			T(x) = \nabla \psi(x) \quad \text{for $\mu_0$-almost every } x \in \mathbb{R}^d.
 			\]
@@ -380,7 +380,7 @@
 			\]
 			that is, for all Borel sets $A, B \subset \mathbb{R}^d$,
 			\[
-			\gamma(A \times B) = \mu_0(\{A \cap T^{-1}(B)\}) = \mu_0(\{x \in A : T(x) \in B\}).
+			\gamma(A \times B) = \mu_0(A \cap T^{-1}(B)) = \mu_0(\{x \in A : T(x) \in B\}).
 			\]
 		\end{enumerate}
 	\end{theorem}

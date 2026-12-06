@@ -245,7 +245,7 @@
 	\]
 	and minimizing
 	\[
-	\sum_{i=1}^n c(x_i, T(x_i)).
+	\sum_{i=1}^n a_i \, c(x_i, T(x_i)).
 	\]
 
 	\begin{remark}
@@ -327,10 +327,11 @@
 	\paragraph*{Kantorovich problem}
 	Find a coupling matrix $P$ achieving
 	\begin{equation}
-		L_C(a, b) \overset{\text{def.}}{=} \min_{P \in U(a,b)} \langle C, P \rangle = \min_{P \in U(a,b)} \sum_{i,j} C_{i,j} P_{i,j} = \min_{P \in U(a,b)} \sum_{i,j} d(x_i, y_j)^p P_{i,j}
+		L_C(a, b) \overset{\text{def.}}{=} \min_{P \in U(a,b)} \langle C, P \rangle = \min_{P \in U(a,b)} \sum_{i,j} C_{i,j} P_{i,j},
 		\tag{Kd}
 		\label{eq:KantoDiscret}
 	\end{equation}
+	where $C_{i,j} = c(x_i, y_j)$ is the cost matrix.
 
 	\paragraph{General setting}
 	\begin{definition}[Admissible transport plans]

@@ -171,7 +171,7 @@
 
 	\paragraph{Mathematical framework.}
 	Let $(X, \mathcal{A}, \mu)$ and $(Y, \mathcal{B}, \nu)$ be two measure spaces, and $c : X \times Y \to \mathbb{R}_+$ a cost function.
-	Physically, $\mu$ represents the initial distribution of mass on $X$, $\nu$ the target distribution on $Y$, and $c(x,y)$ the cost of transporting all the mass located at $x \in X$ to a single point $y \in Y$.
+	Physically, $\mu$ represents the initial distribution of mass on $X$, $\nu$ the target distribution on $Y$, and $c(x,y)$ the cost of moving a unit of mass from $x \in X$ to $y \in Y$.
 
 	Monge's original formulation looks for a deterministic map $T : X \to Y$ that sends all the mass located at $x$ to the single point $T(x)$.
 	Such a map must satisfy the mass conservation constraint.
@@ -252,7 +252,7 @@
 	Kantorovich shared the 1975 Nobel Prize in Economics for his work on the optimal allocation of resources.
 
 	\subsection{Kantorovich's reformulation}
-	\citet{kantorovich1942} drops the requirement that transport be deterministic, namely that a source point $x_i$ can only be sent to a single location $y_{\sigma_i}$ or $T(x_i)$. Instead, the mass at any point $x_i$ may be distributed over several locations. Transport becomes probabilistic, and the mass of one source can be divided among several targets. This is what is now called mass splitting.
+	\citet{kantorovich1942} drops the requirement that transport be deterministic, namely that a source point $x_i$ can only be sent to a single location $y_{\sigma(i)}$ or $T(x_i)$. Instead, the mass at any point $x_i$ may be distributed over several locations. Transport becomes probabilistic, and the mass of one source can be divided among several targets. This is what is now called mass splitting.
 
 	\paragraph*{Discrete setting.}
 	This flexibility is represented by a coupling matrix $P \in \mathbb{R}_+^{n\times m}$, which replaces the permutation $\sigma$ or the map $T$. The entry $P_{i,j}$ is the amount of mass moved from bin $i$ to bin $j$, or, for the discrete measures \eqref{eq:D}, from $x_i$ to $y_j$.
@@ -320,7 +320,7 @@
 	\[
 	\inf_{\gamma \in \Pi(\mu,\nu)} \int_{X \times Y} c(x,y) \, d\gamma(x,y),
 	\]
-	where $c$ is the transport cost. In full generality, $c$ can again be taken as the distance between $x$ and $y$.
+	where $c$ is the transport cost. For instance, $c$ can be the distance between $x$ and $y$.
 
 	For the quadratic cost $c(x, y) = \|x - y\|^2$, the optimal transport problem has a particular structure that yields existence and uniqueness results.
 
@@ -367,7 +367,7 @@
 		\begin{align*}
 			W_p(\mu, \nu)
 			&=\left( \inf_{\gamma \in \Pi(\mu,\nu)} \int_{\mathcal{X} \times \mathcal{X}} d(x,y)^p \, d\gamma(x,y) \right)^{1/p}\\
-			&=\left( \min_{P \in U(a,b)} \sum_{i,j} d(x_i, y_j)^p P_{i,j} \right)^{\frac{1}{p}} \text{  (in particular in the discrete case)}
+			&=\left( \min_{P \in U(a,b)} \sum_{i,j} d(x_i, y_j)^p P_{i,j} \right)^{\frac{1}{p}} \quad \text{(in the discrete case)}
 		\end{align*}
 
 		In numerical applications, one usually takes $p = 1$ or $p = 2$.
@@ -394,7 +394,7 @@
 	\end{definition}
 
 	\begin{theorem}
-		If $\mathcal{X}$ is a compact metric space, then for every sequence $(\alpha_n)_n$ of probability measures on $\mathcal{X}$ and every $p \geq 1$,
+		If $\mathcal{X}$ is a compact metric space, then for all probability measures $(\alpha_n)_n$ and $\beta$ on $\mathcal{X}$ and every $p \geq 1$,
 		\[
 		\alpha_n \rightharpoonup \beta \Leftrightarrow W_p(\alpha_n, \beta) \to 0.
 		\]
@@ -416,15 +416,16 @@
 
 	\begin{equation*}
 		\min_{\alpha \in \mathcal{M}_1^+(X)} \sum_{s=1}^{S} \lambda_s \,
-		W_2^2(\alpha, \mu_s)
+		W_2^2(\alpha, \mu_s),
 		\tag{B}
 		\label{eq:wasserstein_barycenter}
 	\end{equation*}
+	where $\mathcal{M}_1^+(X)$ denotes the set of probability measures on $X$.
 
 	\end{definition}
 
 	\begin{proposition}[\citealp{agueh2011}]
-		If $X = \mathbb{R}^d$, for the quadratic cost $c(x,y) = \|x - y\|^2$, and if $\mu_s \ll \mathcal{L}^d$, then the Wasserstein barycenter exists and is unique.
+		If $X = \mathbb{R}^d$, for the quadratic cost $c(x,y) = \|x - y\|^2$, and if the $\mu_s$ have finite second moments and are absolutely continuous ($\mu_s \ll \mathcal{L}^d$), then the Wasserstein barycenter exists and is unique.
 	\end{proposition}
 
 	\section{Numerical approach to optimal transport}
@@ -516,7 +517,7 @@
 	Optimal transport can be computed numerically in many ways (continuous, discrete or semi-discrete measures, with or without regularization, etc.). We focus here on the sliced formulation of optimal transport and of the 2-Wasserstein metric in dimension $d$.
 	The sliced Wasserstein distance between two measures $\mu$ and $\nu$ on $\mathbb{R}^d$
 	is obtained by projecting the measures onto one-dimensional directions and averaging
-	the corresponding 1D Wasserstein distances.
+	the corresponding squared 1D Wasserstein distances.
 	\begin{definition}[Sliced Wasserstein distance]
 		\[
 		\mathrm{SW}^2(\mu, \nu) \overset{\text{def.}}{=}
@@ -537,7 +538,7 @@
 	\end{equation*}
 	one has \citep{rabin2011,delon2020}
 	\[
-	P_{\theta,\sharp} \mu = \frac{1}{n} \sum_{i=1}^n \delta_{\langle x_i, \theta \rangle \theta},
+	P_{\theta,\sharp} \mu = \frac{1}{n} \sum_{i=1}^n \delta_{\langle x_i, \theta \rangle},
 	\]
 	and the computation reduces to sorting the points,
 	\[
@@ -567,7 +568,7 @@
 	\quad \text{and} \quad
 	\nabla \mathcal{E}(x) = \sum_s \lambda_s \nabla \mathcal{E}_{\nu_s}(x),
 	\]
-	solved by gradient descent, with formula \eqref{eq:3} for $\nabla \mathcal{E}_{\nu_s}(x)$ and a random sampling of the direction $\theta$ \citep{COTFNT}.
+	solved by gradient descent as in \eqref{eq:3}, each $\nabla \mathcal{E}_{\nu_s}(x)$ being computed with the formula above and a random sampling of the direction $\theta$ \citep{COTFNT}.
 
 	\section{Implementation of sliced optimal transport for color transfer}
 

@@ -670,22 +670,16 @@
 	\approx \frac{2}{L} \sum_{\ell=1}^L \langle x_i - y_{\kappa_{\theta_\ell} \circ \sigma_{\theta_\ell}^{-1}(i)}, \theta_\ell \rangle \theta_\ell .
 	\]
 
-	In particular, at iteration $t$ and with $i = \sigma_t(k)$ (the index of $x$ in the update step \eqref{eq:4}), we obtain:
+	At each iteration, we use a single sample ($L = 1$), the direction $\theta_t$, which corresponds to standard SGD. For this direction, with $i = \sigma_t(k)$ (the index of $x$ in the update step \eqref{eq:4}), we have $\kappa_t \circ \sigma_t^{-1}(\sigma_t(k)) = \kappa_t(k)$, so the gradient estimate is
 	\[
-	\nabla \mathcal{E}_\nu(x^{(t)})_{\sigma_t(k)} = 2 \int_{\mathbb{S}^3} \langle x_{\sigma_t(k)}^{(t)} - y_{\kappa_t(k)}, \theta \rangle \theta \, d\theta
-	\approx \frac{2}{L} \sum_{\ell=1}^L \langle x_{\sigma_t(k)}^{(t)} - y_{\kappa_t(k)}, \theta_\ell \rangle \theta_\ell
-	\]
-	(since $\kappa_t \circ \sigma_t^{-1}(\sigma_t(k)) = \kappa_t(k)$).	\\
-	At each iteration, we use a single sample ($L=1$) for the Monte Carlo estimate, which corresponds to standard SGD. The gradient can thus be written as:
-	\[
-	\nabla \mathcal{E}_{\nu}(x^{(t)})_{\sigma_t(k)} = 2\langle x^{(t)}_{\sigma_t(k)} - y_{\kappa_t(k)}, \theta_t \rangle \theta_t .
+	\nabla \mathcal{E}_{\nu}(x^{(t)})_{\sigma_t(k)} \approx 2\langle x^{(t)}_{\sigma_t(k)} - y_{\kappa_t(k)}, \theta_t \rangle \theta_t .
 	\]
 
 	With $\tau = \frac{1}{2}$, we recover in \eqref{eq:4} the SGD update defined in \eqref{eq:3}:
 	\[
 	x^{(t)}_{\sigma_t(k)} \leftarrow x^{(t)}_{\sigma_t(k)} - \tau \nabla \mathcal{E}_\nu(x^{(t)})_{\sigma_t(k)}.
 	\]
-	Indeed, substituting $\nabla \mathcal{E}_\nu(x^{(t)})_{\sigma_t(k)} = 2\langle x^{(t)}_{\sigma_t(k)} - y_{\kappa_t(k)}, \theta_t \rangle \theta_t$ and $\tau = \frac{1}{2}$ gives:
+	Indeed, replacing $\nabla \mathcal{E}_\nu(x^{(t)})_{\sigma_t(k)}$ by this estimate and $\tau$ by $\frac{1}{2}$ gives:
 	\[
 	x^{(t)}_{\sigma_t(k)} \leftarrow x^{(t)}_{\sigma_t(k)} - \frac{1}{2} \cdot 2\langle x^{(t)}_{\sigma_t(k)} - y_{\kappa_t(k)}, \theta_t \rangle \theta_t
 	= x^{(t)}_{\sigma_t(k)} + \langle y_{\kappa_t(k)} - x^{(t)}_{\sigma_t(k)}, \theta_t \rangle \theta_t,

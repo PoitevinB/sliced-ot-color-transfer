@@ -549,6 +549,7 @@
 		\int_{\mathbb{S}^{d}} W_2^2(P_{\theta,\sharp}\mu, P_{\theta,\sharp}\nu) \, d\theta,
 		\]
 		where $\mathbb{S}^{d} = \{\theta \in \mathbb{R}^d : \|\theta\| = 1\}$ is the unit sphere of $\mathbb{R}^d$,
+		$d\theta$ is the uniform probability measure on $\mathbb{S}^{d}$,
 		$P_\theta(x) = \langle \theta, x \rangle$ is the projection onto the direction $\theta$,
 		and $W_2$ is the Wasserstein distance of order 2, associated with the quadratic cost.
 	\end{definition}
@@ -568,9 +569,9 @@
 	\[
 	\operatorname{SW}^2(\mu, \nu) = \int_{\mathbb{S}^{d}} \left( \sum_{i=1}^{n} \bigl| \langle x_{\sigma_\theta(i)} - y_{\kappa_\theta(i)}, \theta \rangle \bigr|^2 \right) d\theta,
 	\]
-	where $\sigma_\theta, \kappa_\theta \in \operatorname{Perm}(n)$ are the permutations that sort $(\langle x_i, \theta \rangle)_i$ and $(\langle y_i, \theta \rangle)_i$, respectively, in increasing order.
+	where $\sigma_\theta, \kappa_\theta \in \operatorname{Perm}(n)$ are the permutations that sort $(\langle x_i, \theta \rangle)_i$ and $(\langle y_i, \theta \rangle)_i$, respectively, in increasing order. Each Dirac has mass $1/n$, so the exact value of $\mathrm{SW}^2$ is this integral divided by $n$. We drop this factor here and in the rest of the report, since it only rescales the step $\tau$ below.
 
-	For a fixed vector $y$, the function $\mathcal{E}_\nu(x) \overset{\text{def.}}{=} \mathrm{SW}^2(\mu, \nu)$ is smooth, and gradient descent on this function defines a mapping
+	For a fixed vector $y$, the function $\mathcal{E}_\nu(x) \overset{\text{def.}}{=} \mathrm{SW}^2(\mu, \nu)$ is differentiable almost everywhere, and gradient descent on this function defines a mapping
 	\begin{equation}
 	x \leftarrow x - \tau \nabla \mathcal{E}_\nu(x)
 	\tag{3}

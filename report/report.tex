@@ -231,9 +231,9 @@
 			\item If $n = m$ and $a_i = b_j = 1/n$, this constraint makes $\sigma$ a bijection, that is, a permutation.
 			The problem then reduces to
 			\[
-			\min_{\sigma \in \mathfrak{S}_n} \frac{1}{n} \sum_{i=1}^n c(x_i, y_{\sigma(i)}),
+			\min_{\sigma \in \operatorname{Perm}(n)} \frac{1}{n} \sum_{i=1}^n c(x_i, y_{\sigma(i)}),
 			\]
-			where $\mathfrak{S}_n$ is the set of the $n!$ permutations.
+			where $\operatorname{Perm}(n)$ is the set of the $n!$ permutations.
 
 			\item For $n = 70$, this amounts to about $10^{100}$ possible permutations.
 
@@ -634,7 +634,7 @@
 	We denote by $\mu_t$ the source image after modification at iteration $t$, while $\nu$ stays fixed since it holds the target color histogram toward which we want to transport $\mu$.
 	At each iteration, we draw a direction $\theta_t \sim \mathcal{U}(\mathbb{S}^2)$.
 	In practice, sorting the projections in increasing order gives two index arrays $\sigma_t$ and $\kappa_t$.
-	At iteration $t$, we thus consider the permutations $\sigma_t, \kappa_t \in \mathrm{Perm}(n)$ that sort in increasing order the projections $(\langle x_i^{(t)}, \theta_t \rangle)_{i=1}^n$ and $(\langle y_j, \theta_t \rangle)_{j=1}^n$, respectively. These permutations therefore depend on $\theta_t$.
+	At iteration $t$, we thus consider the permutations $\sigma_t, \kappa_t \in \operatorname{Perm}(n)$ that sort in increasing order the projections $(\langle x_i^{(t)}, \theta_t \rangle)_{i=1}^n$ and $(\langle y_j, \theta_t \rangle)_{j=1}^n$, respectively. These permutations therefore depend on $\theta_t$.
 	For each position $k$ in the sorted order:
 	\begin{equation*}
 		x_{\sigma_t(k)}^{(t)} \leftarrow x_{\sigma_t(k)}^{(t)} + \bigl(\langle y_{\kappa_t(k)}, \theta_t \rangle - \langle x_{\sigma_t(k)}^{(t)}, \theta_t \rangle\bigr) \theta_t=x^{(t)}_{\sigma_t(k)} + \langle y_{\kappa_t(k)} - x^{(t)}_{\sigma_t(k)}, \theta_t \rangle \theta_t

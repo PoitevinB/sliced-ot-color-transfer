@@ -590,14 +590,14 @@
 
 	Our implementation follows a stochastic gradient descent approach (see §\ref{sliced ot}) on the functional \[\mathcal{E}_\nu(\mu) =
 	\operatorname{SW}^2(\mu, \nu) = \int_{\mathbb{S}^{3}} \left( \sum_{i=1}^{n} \bigl| \langle x_{\sigma_\theta(i)} - y_{\kappa_\theta(i)}, \theta \rangle \bigr|^2 \right) d\theta \mathrel{\mathop{\approx}_{\text{Monte Carlo}}} \frac{1}{T} \sum_{t=1}^T \sum_{i=1}^n \bigl| \langle x_{\sigma_{\theta_t}(i)} - y_{\kappa_{\theta_t}(i)}, \theta_t \rangle \bigr|^2 ,
-	\] where the subscript $t$ refers to the $t$-th iteration \citep[see the slide ``Assignment with Sliced OT'']{delon2020}.
+	\] where $\theta_1, \dots, \theta_T$ are independent uniform directions; in the algorithm below, $\theta_t$ is the direction drawn at iteration $t$ \citep[see the slide ``Assignment with Sliced OT'']{delon2020}.
 	We denote by $x = (x_1, \dots, x_n) \in \mathbb{R}^{n \times 3}$ the pixel positions and by $\mu$ the associated measure. Similarly, for a fixed $y$, $y = (y_1, \dots, y_n) \in \mathbb{R}^{n \times 3}$ (here $m = n$) and $\nu$ is the associated measure.
 	This functional can be written either way:
 	\[
 	\mathcal{E}_\nu(x) = \mathcal{E}_\nu(\mu) = \mathrm{SW}^2(\mu, \nu).
 	\]
 
-	At iteration $t$, with current positions $x^{(t)}$, we minimize $\mathcal{E}_\nu(x^{(t)})$ by SGD.
+	At iteration $t$, with current positions $x^{(t)}$, we perform one SGD step on $\mathcal{E}_\nu$.
 	The algorithm proceeds iteratively through the following steps:
 
 	\begin{algorithmic}[1]
@@ -611,6 +611,7 @@
 		\State $\Delta_k = p^y_{\kappa[k]} - p^x_{\sigma[k]}$
 		\State {Update}: $x_{\sigma[k]} \leftarrow x_{\sigma[k]} + \Delta_k \cdot \theta_t$
 		\EndFor
+		\State {4. Clip}: clip the components of $x$ to $[0,255]$
 
 		\EndFor
 
@@ -622,9 +623,10 @@
 	When $m \neq n$, the rank-to-rank matching of step 3 no longer covers the whole target ($m > n$) or is no longer defined ($m < n$). The exercise relates this case to partial optimal transport \citep{bonneel2019} and asks for an approximate solution. We replace $p^y_{\kappa[k]}$ with the value of the sorted target projections, linearly interpolated at position $k(m-1)/(n-1)$. Each source point is thus matched to the target value at the same relative position in the order. For $m = n$, this position equals $k$ and we recover the algorithm above.
 
 	\paragraph*{Color clipping.}
-	After each iteration, the components of $x$ are clipped to $[0,255]$. Without clipping, values outside this range would wrap around when converted to 8-bit integers (256 would become 0). Over 300 iterations, the $\mathrm{SW}^2$ curves obtained with and without clipping remain very close (2\% apart at the end). Clipping therefore does not change the behavior of the convergence.
+	After each iteration (step 4), the components of $x$ are clipped to $[0,255]$. Without clipping, values outside this range would wrap around when converted to 8-bit integers (256 would become 0). Over 300 iterations, the $\mathrm{SW}^2$ curves obtained with and without clipping remain very close (2\% apart at the end). Clipping therefore does not change the behavior of the convergence.
 
 	\subsection{Connection with the theory}
+	\label{subsec:theory}
 
 	Our implementation follows a stochastic gradient descent (SGD) approach on the functional $\mathcal{E}_\nu(\mu) = \mathrm{SW}^2(\mu, \nu)$.
 	We first focus on a single iteration of the algorithm to show that it indeed performs SGD.
@@ -663,7 +665,7 @@
 	which is exactly \eqref{eq:4}.
 
 	Our implementation therefore performs a stochastic gradient descent on the functional $\mathrm{SW}^2(\mu, \nu)$.
-	Each iteration is an SGD step with step size $\tau = 1/2$, using an unbiased gradient estimator obtained by Monte Carlo sampling of a uniform direction on $\mathbb{S}^3$.
+	Each iteration is an SGD step with step size $\tau = 1/2$, using an unbiased gradient estimator obtained by Monte Carlo sampling of a uniform direction on $\mathbb{S}^3$. Since clipping to $[0,255]^3$ is the Euclidean projection onto this cube, step 4 makes it, strictly speaking, a projected SGD.
 
 	\subsection{Convergence analysis and results}
 
@@ -681,7 +683,7 @@
 	\begin{figure}
 		\centering
 		\includegraphics[width=0.7\textwidth]{sw2_convergence.png}
-		\caption{Energy $\mathrm{SW}^2(\mu_t, \nu)$ over the 100 iterations, on a logarithmic scale, estimated on 10 fixed directions.}
+		\caption{Energy $\mathrm{SW}^2(\mu_t, \nu)$ over the 100 iterations, on a logarithmic scale, estimated every 5 iterations on 10 fixed directions.}
 		\label{fig:convergence}
 	\end{figure}
 
@@ -719,7 +721,7 @@
 
 	The experimental analysis confirms the convergence of our algorithm. The $\mathrm{SW}^2$ energy decreases by four orders of magnitude in 100 iterations, and the root mean square gap between matched projections falls below one color level within 25 iterations.
 
-	Our implementation nevertheless has some limitations, which open perspectives for improvement. In the stochastic gradient descent, our application uses a step $\tau = \frac{1}{2}$ so that the theory matches the gradient formula. This step is not necessarily optimal, however. One could look for the optimal step with adaptive methods, for example.
+	Our implementation nevertheless has some limitations, which open perspectives for improvement. In the stochastic gradient descent, our application uses the step $\tau = \frac{1}{2}$, for which the SGD update coincides with the advection step of the exercise (§\ref{subsec:theory}). This step is not necessarily optimal, however. One could look for the optimal step with adaptive methods, for example.
 
 	Our implementation currently uses a stochastic gradient descent strategy
 	in which each direction $\theta$ leads to an immediate

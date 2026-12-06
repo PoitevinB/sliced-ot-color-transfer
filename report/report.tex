@@ -512,7 +512,7 @@
 	This algorithm is parallelizable, which makes it well suited to GPU implementation and optimization.
 
 	\subsection{Sliced optimal transport}
-	\label{sliced ot}
+	\label{subsec:sliced-ot}
 	This subsection presents the method we use to transfer color histograms in our problem.
 	Optimal transport can be computed numerically in many ways (continuous, discrete or semi-discrete measures, with or without regularization, etc.). We focus here on the sliced formulation of optimal transport and of the 2-Wasserstein metric in dimension $d$.
 	The sliced Wasserstein distance between two measures $\mu$ and $\nu$ on $\mathbb{R}^d$
@@ -576,7 +576,7 @@
 
 	\subsection{Setting and modeling}
 
-	In our color transfer application, an image is represented as an atomic measure in the RGB space (which corresponds to the Lagrangian discretization of §\ref{sliced ot}). Let:
+	In our color transfer application, an image is represented as an atomic measure in the RGB space (which corresponds to the Lagrangian discretization of §\ref{subsec:sliced-ot}). Let:
 
 	\begin{itemize}
 		\item $\mu = \frac{1}{n} \sum_{i=1}^n \delta_{x_i}$ be the measure associated with the source image of $n$ pixels,
@@ -589,7 +589,7 @@
 	\subsection{Algorithmic principle}
 	\label{subsec:algo}
 
-	Our implementation follows a stochastic gradient descent approach (see §\ref{sliced ot}) on the functional \[\mathcal{E}_\nu(\mu) =
+	Our implementation follows a stochastic gradient descent approach (see §\ref{subsec:sliced-ot}) on the functional \[\mathcal{E}_\nu(\mu) =
 	\operatorname{SW}^2(\mu, \nu) = \int_{\mathbb{S}^{2}} \left( \sum_{i=1}^{n} \bigl| \langle x_{\sigma_\theta(i)} - y_{\kappa_\theta(i)}, \theta \rangle \bigr|^2 \right) d\theta \mathrel{\mathop{\approx}_{\text{Monte Carlo}}} \frac{1}{T} \sum_{t=1}^T \sum_{i=1}^n \bigl| \langle x_{\sigma_{\theta_t}(i)} - y_{\kappa_{\theta_t}(i)}, \theta_t \rangle \bigr|^2 ,
 	\] where $\theta_1, \dots, \theta_T$ are independent uniform directions; in the algorithm below, $\theta_t$ is the direction drawn at iteration $t$ \citep[see the slide ``Assignment with Sliced OT'']{delon2020}.
 	We denote by $x = (x_1, \dots, x_n) \in \mathbb{R}^{n \times 3}$ the pixel positions and by $\mu$ the associated measure. Similarly, for a fixed $y$, $y = (y_1, \dots, y_n) \in \mathbb{R}^{n \times 3}$ (here $m = n$) and $\nu$ is the associated measure.
@@ -679,7 +679,7 @@
 	\]
 	where $\sigma_k$ and $\kappa_k$ sort the projections on $\theta_k$. These directions are drawn once, independently of those of the transport, and reused at every iteration. The curve thus reflects the evolution of $\mu_t$ rather than the noise of the estimator.
 
-	Figure~\ref{fig:convergence} shows two regimes. The energy first decreases quickly, from $6.5 \cdot 10^8$ to $3.7 \cdot 10^5$ in 30 iterations, then more slowly, down to $6.6 \cdot 10^4$ after 100 iterations. Continued up to 300 iterations, the decrease goes on ($7.9 \cdot 10^3$), which is consistent with the absence of local minimizers mentioned in §\ref{sliced ot}. To interpret these values, $\sqrt{\mathrm{SW}^2(\mu_t, \nu)/n}$ measures the root mean square gap between matched projections, in color levels. It goes from 22 levels at the start to less than one level within 25 iterations, which is below the quantization step of an 8-bit image.
+	Figure~\ref{fig:convergence} shows two regimes. The energy first decreases quickly, from $6.5 \cdot 10^8$ to $3.7 \cdot 10^5$ in 30 iterations, then more slowly, down to $6.6 \cdot 10^4$ after 100 iterations. Continued up to 300 iterations, the decrease goes on ($7.9 \cdot 10^3$), which is consistent with the absence of local minimizers mentioned in §\ref{subsec:sliced-ot}. To interpret these values, $\sqrt{\mathrm{SW}^2(\mu_t, \nu)/n}$ measures the root mean square gap between matched projections, in color levels. It goes from 22 levels at the start to less than one level within 25 iterations, which is below the quantization step of an 8-bit image.
 
 	\begin{figure}
 		\centering
@@ -735,6 +735,6 @@
 
 
 	\bibliographystyle{plainnat}
-	\bibliography{references}  % Name of your .bib file (without extension)
+	\bibliography{references}
 	
 \end{document}

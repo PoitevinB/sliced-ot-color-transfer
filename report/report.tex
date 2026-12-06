@@ -471,7 +471,7 @@
 
 	The objective is $\varepsilon$-strongly convex, so problem \eqref{eq:S} has a unique optimal solution.
 
-	The following result leads to speed and stability results for the algorithms that solve the optimal transport problem.
+	The following result justifies using \eqref{eq:S} as an approximation of \eqref{eq:KantoDiscret}.
 
 	\begin{proposition}[Convergence with $\varepsilon$]\label{prop:convergence_epsilon}
 		As $\varepsilon \to 0$, the unique solution $P_\varepsilon$ of \eqref{eq:S} converges to the solution of maximal entropy among all optimal solutions of the Kantorovich problem,
@@ -506,7 +506,7 @@
 		\]
 	\end{proposition}
 
-	There is a heuristic way to compute this solution numerically.
+	This solution can be computed by a simple iterative scheme.
 
 	In matrix form, the factorization (1) reads $P = \operatorname{diag}(u) K \operatorname{diag}(v)$. The mass conservation constraints that define $U(a, b)$ then give two nonlinear equations in $(u, v)$,
 

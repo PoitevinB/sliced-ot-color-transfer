@@ -220,7 +220,7 @@
 		The maps $T$ satisfying $T_{\#}\mu = \nu$ are called admissible transport maps.
 	\end{definition}
 
-	However, the problem stated this way has, a priori, no solution. Indeed, admissible transport maps must first exist, which is false in general. For instance, if $\mu$ is a Dirac mass and $\nu$ an atomic measure whose support has at least two points, no such map exists. This leads to another, distinct formulation of the optimal transport problem, which we present in the next subsection on Kantorovich.
+	However, the problem stated this way does not always have a solution. Indeed, admissible transport maps must first exist, which is false in general. For instance, if $\mu$ is a Dirac mass and $\nu$ an atomic measure whose support has at least two points, no such map exists. This leads to another, distinct formulation of the optimal transport problem, which we present in the next subsection on Kantorovich.
 
 	\paragraph{Discrete case and assignment problem.}
 
@@ -272,7 +272,7 @@
 	led Kantorovich to propose, in 1942, a radically different reformulation.
 	Instead of a deterministic map $T : X \to Y$,
 	he looks for a probabilistic coupling $\gamma$ on $X \times Y$,
-	which allows mass to be split and always guarantees the existence of a solution.
+	which allows mass to be split and guarantees the existence of a solution under mild assumptions on $c$.
 
 	Historically, the Académie des Sciences had offered a prize for solving the Monge problem, but the question of the existence of a solution remained open.
 	Kantorovich's formulation provided the framework in which the problem could be studied and, later, solved.
@@ -291,7 +291,7 @@
 		U(a,b) \stackrel{\text{def.}}{=}
 		\left\{
 		P \in \mathbb{R}_+^{n\times m} : P\mathbf{1}_m = a \text{ and }
-		P^T \mathbf{1}_n = b
+		P^\top \mathbf{1}_n = b
 		\right\}
 		\]
 
@@ -300,7 +300,7 @@
 		\[
 		P\mathbf{1}_m = \left(\sum_j P_{i,j}\right)_{i} \in \mathbb{R}^n
 		\quad \text{and} \quad
-		P^T \mathbf{1}_n = \left(\sum_i P_{i,j}\right)_{j} \in \mathbb{R}^m.
+		P^\top \mathbf{1}_n = \left(\sum_i P_{i,j}\right)_{j} \in \mathbb{R}^m.
 		\]
 	\end{definition}
 
@@ -309,7 +309,7 @@
 		\begin{subfigure}{0.48\textwidth}
 			\centering
 			\includegraphics[width=\linewidth]{figKanto1point.png}
-			\caption{Mass splitting: the mass of the red point can now be divided among one or several points.}
+			\caption{Mass splitting: the mass of the red point can now be sent to one or several points.}
 			\label{fig:sub1}
 		\end{subfigure}
 		\hfill
@@ -337,9 +337,9 @@
 	\begin{definition}[Admissible transport plans]
 	Let $(X, \mathcal{A})$ and $(Y, \mathcal{B})$ be two measurable spaces, and let $\mu \in \mathcal{M}(X)$, $\nu \in \mathcal{M}(Y)$ be two measures. The set of admissible transport plans is defined by
 	\[
-	\Pi(\mu, \nu) \coloneqq \left\{ \pi \in \mathcal{M}(X \times Y) \mid \pi(A \times Y) = \mu(A) \text{ and } \pi(X \times B) = \nu(B) \right\},
+	\Pi(\mu, \nu) \coloneqq \left\{ \pi \in \mathcal{M}(X \times Y) \mid \pi(A \times Y) = \mu(A) \text{ and } \pi(X \times B) = \nu(B) \text{ for all } A \in \mathcal{A}, B \in \mathcal{B} \right\},
 	\]
-	where $A \in \mathcal{A}$, $B \in \mathcal{B}$, and $\mathcal{M}(X)$ denotes the space of measures on $X$.
+	where $\mathcal{M}(X)$ denotes the space of measures on $X$.
 	\end{definition}
 
 	\paragraph*{Kantorovich problem}
@@ -428,7 +428,7 @@
 		In other words, on a compact space, convergence in Wasserstein distance is equivalent to weak convergence.
 	\end{theorem}
 
-	The motivation for this distance lies in the relation
+	The motivation for this distance lies in the relation, for $x_n \neq x$,
 	\[
 	\|\delta_{x_n} - \delta_x\|_{\mathbb{L}^1} = 2 \quad \text{whereas} \quad W_p(\delta_{x_n}, \delta_x) = d(x_n, x),
 	\]
@@ -496,7 +496,7 @@
 	\begin{proposition}
 		The unique solution $P \in U(a,b)$ of \eqref{eq:S} has the form
 		\[
-		P_{i,j} \coloneqq u_i K_{i,j} v_j, \quad \forall i \in \{1,\dots,n\}, \; \forall j \in \{1,\dots,m\},
+		P_{i,j} = u_i K_{i,j} v_j, \quad \forall i \in \{1,\dots,n\}, \; \forall j \in \{1,\dots,m\},
 		\tag{1}
 		\]
 		where $(u, v) \in \mathbb{R}_+^n \times \mathbb{R}_+^m$ are scaling vectors to be determined
@@ -618,7 +618,7 @@
 	Our implementation follows a \textbf{stochastic gradient descent} approach (see §\ref{sliced ot}) on the functional \[\mathcal{E}_\nu(\mu) =
 	\operatorname{SW}^2(\mu, \nu) = \int_{\mathbb{S}^{3}} \left( \sum_{i=1}^{n} \bigl| \langle x_{\sigma_\theta(i)} - y_{\kappa_\theta(i)}, \theta \rangle \bigr|^2 \right) d\theta \mathrel{\mathop{\approx}_{\text{Monte Carlo}}} \frac{1}{T} \sum_{t=1}^T \sum_{i=1}^n \bigl| \langle x_{\sigma_{\theta_t}(i)} - y_{\kappa_{\theta_t}(i)}, \theta_t \rangle \bigr|^2 ,
 	\] where the subscript $t$ refers to the $t$-th iteration \citep[see the slide ``Assignment with Sliced OT'']{delon2020}.
-	We denote by $x = (x_1, \dots, x_n) \in \mathbb{R}^{n \times 3}$ the pixel positions and by $\mu$ the associated measure. Similarly, for a fixed $y$, $y = (y_1, \dots, y_n) \in \mathbb{R}^{n \times 3}$ and $\nu$ is the associated measure.
+	We denote by $x = (x_1, \dots, x_n) \in \mathbb{R}^{n \times 3}$ the pixel positions and by $\mu$ the associated measure. Similarly, for a fixed $y$, $y = (y_1, \dots, y_n) \in \mathbb{R}^{n \times 3}$ (here $m = n$) and $\nu$ is the associated measure.
 	This functional can be written either way:
 	\[
 	\mathcal{E}_\nu(x) = \mathcal{E}_\nu(\mu) = \mathrm{SW}^2(\mu, \nu).
@@ -695,7 +695,7 @@
 
 	\paragraph*{Energy decay curve}
 	To validate the convergence of our algorithm experimentally, we plot the evolution of the energy
-	$\mathrm{SW}^2(\mu_t, \nu)$ over the iterations, that is, the distance between the color histogram of the target image and that of the source image after $t$ iterations.
+	$\mathrm{SW}^2(\mu_t, \nu)$ over the iterations, that is, the squared distance between the color histogram of the target image and that of the source image after $t$ iterations.
 	We estimate it by Monte Carlo on $K = 10$ directions $\theta_1, \dots, \theta_K$:
 	\[
 	\mathrm{SW}^2(\mu_t, \nu) \approx \frac{1}{K} \sum_{k=1}^K \sum_{i=1}^n \bigl| \langle x^{(t)}_{\sigma_k(i)} - y_{\kappa_k(i)}, \theta_k \rangle \bigr|^2,

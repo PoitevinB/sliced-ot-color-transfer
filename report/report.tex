@@ -624,7 +624,7 @@
 	When $m \neq n$, the rank-to-rank matching of step 3 no longer covers the whole target ($m > n$) or is no longer defined ($m < n$). The exercise relates this case to partial optimal transport \citep{bonneel2019} and asks for an approximate solution. We replace $p^y_{\kappa[k]}$ with the value of the sorted target projections, linearly interpolated at position $k(m-1)/(n-1)$. Each source point is thus matched to the target value at the same relative position in the order. For $m = n$, this position equals $k$ and we recover the algorithm above.
 
 	\paragraph*{Color clipping.}
-	After each iteration (step 4), the components of $x$ are clipped to $[0,255]$. Without clipping, values outside this range would wrap around when converted to 8-bit integers (256 would become 0). Over 300 iterations, the $\mathrm{SW}^2$ curves obtained with and without clipping remain very close (2\% apart at the end). Clipping therefore does not change the behavior of the convergence.
+	After each iteration (step 4), the components of $x$ are clipped to $[0,255]$. Without clipping, values outside this range would wrap around when converted to 8-bit integers (256 would become 0). Over 300 iterations, the $\mathrm{SW}^2$ curves obtained with and without clipping remain close on a logarithmic scale (19\% apart at iteration 100, 2\% at iteration 300). Clipping therefore does not change the behavior of the convergence.
 
 	\subsection{Connection with the theory}
 	\label{subsec:theory}

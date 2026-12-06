@@ -48,7 +48,7 @@ On the sample images, SW² drops by four orders of magnitude in 100 iterations, 
 
 Two implementation details. Colors are clipped to [0, 255] after each step, since out-of-range values would wrap around in 8-bit; this barely affects convergence. When the images have different pixel counts, each source rank is matched to the target value at the same relative position, by linear interpolation. This simple approximation replaces the partial optimal transport mentioned in the exercise.
 
-The [report](report/report.pdf) (in French) covers the theory behind the code: Monge and Kantorovich problems, Wasserstein distances, entropic regularization and Sinkhorn's algorithm, sliced optimal transport, and the derivation of the algorithm as a stochastic gradient descent.
+The [report](report/report.pdf) covers the theory behind the code: Monge and Kantorovich problems, Wasserstein distances, entropic regularization and Sinkhorn's algorithm, sliced optimal transport, and the derivation of the algorithm as a stochastic gradient descent. To rebuild it from its LaTeX sources, run `latexmk -pdf report.tex` in `report/` (requires a TeX distribution such as TeX Live).
 
 ## Project structure
 
@@ -58,7 +58,7 @@ color_transfer.py    command line: image I/O, transport loop, animation, converg
 tests/               unit tests of sliced_ot.py
 images/              sample source and target images
 assets/              outputs of the default run, shown above
-report/              LaTeX sources of the report
+report/              report (PDF) and its LaTeX sources
 ```
 
 ## Tests

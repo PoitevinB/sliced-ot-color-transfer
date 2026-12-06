@@ -363,11 +363,11 @@
 	We consider atomic measures on finite-dimensional vector spaces. From now on, we fix $d \in \mathbb{N}$ and consider two atomic measures $\mu$ and $\nu$ on $\mathbb{R}^d$ (defined as in \eqref{eq:D}) with respective supports $X = \{x_1, \dots, x_n\}$ and $Y = \{y_1, \dots, y_m\}$ and the same finite mass. We denote by $a_i$ the masses at the points $x_i$ and by $b_j$ the masses at the points $y_j$.
 
 	\begin{definition}[Wasserstein distance]
-		Let $(\mathcal{X}, d)$ be a metric space and $p \geq 1$. For two probability measures $\mu, \nu$ on $\mathcal{X}$, we define
+		Let $(\mathcal{X}, \rho)$ be a metric space and $p \geq 1$. For two probability measures $\mu, \nu$ on $\mathcal{X}$, we define
 		\begin{align*}
 			W_p(\mu, \nu)
-			&=\left( \inf_{\gamma \in \Pi(\mu,\nu)} \int_{\mathcal{X} \times \mathcal{X}} d(x,y)^p \, d\gamma(x,y) \right)^{1/p}\\
-			&=\left( \min_{P \in U(a,b)} \sum_{i,j} d(x_i, y_j)^p P_{i,j} \right)^{\frac{1}{p}} \quad \text{(in the discrete case)}
+			&=\left( \inf_{\gamma \in \Pi(\mu,\nu)} \int_{\mathcal{X} \times \mathcal{X}} \rho(x,y)^p \, d\gamma(x,y) \right)^{1/p}\\
+			&=\left( \min_{P \in U(a,b)} \sum_{i,j} \rho(x_i, y_j)^p P_{i,j} \right)^{\frac{1}{p}} \quad \text{(in the discrete case)}
 		\end{align*}
 
 		In numerical applications, one usually takes $p = 1$ or $p = 2$.
@@ -403,7 +403,7 @@
 
 	The motivation for this distance lies in the relation, for $x_n \neq x$,
 	\[
-	\|\delta_{x_n} - \delta_x\|_{\mathbb{L}^1} = 2 \quad \text{whereas} \quad W_p(\delta_{x_n}, \delta_x) = d(x_n, x),
+	\|\delta_{x_n} - \delta_x\|_{\mathbb{L}^1} = 2 \quad \text{whereas} \quad W_p(\delta_{x_n}, \delta_x) = \rho(x_n, x),
 	\]
 	which shows that $W_p$ respects the geometry of the underlying space. Convergence of the points implies convergence of the measures, whereas classical norms such as $\mathbb{L}^1$ do not detect the convergence of the points.
 

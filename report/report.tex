@@ -132,6 +132,8 @@
 
 \begin{document}
 	
+	% No page anchor on the title page: it would clash with page 1 of the text
+	\hypersetup{pageanchor=false}
 	\begin{titlepage}
 		\begin{center}
 			\vspace*{1cm}
@@ -161,6 +163,7 @@
 			
 		\end{center}
 	\end{titlepage}
+	\hypersetup{pageanchor=true}
 	
 	% Roman page numbers for the table of contents
 	\pagenumbering{roman}
@@ -320,11 +323,11 @@
 	\end{figure}
 	\paragraph*{Kantorovich problem.}
 	Find a coupling matrix $P$ achieving
-	\begin{equation}
+	\begin{equation*}
 		L_C(a, b) \overset{\text{def.}}{=} \min_{P \in U(a,b)} \langle C, P \rangle = \min_{P \in U(a,b)} \sum_{i,j} C_{i,j} P_{i,j},
 		\tag{Kd}
 		\label{eq:KantoDiscret}
-	\end{equation}
+	\end{equation*}
 	where $C_{i,j} = c(x_i, y_j)$ is the cost matrix.
 
 	\paragraph{General setting.}
@@ -457,17 +460,17 @@
 	\]
 	The same formula defines $H(a)$ for a vector $a$, with $H(a) = -\infty$ as soon as one entry $a_j$ is zero or negative. Since the Hessian of $H$ is $\partial^2 H(P) = -\operatorname{diag}(1/P_{i,j})$ and $P_{i,j} \leq 1$, the function $H$ is $1$-strongly concave. Entropic regularization uses $-H$ as a regularization term, which gives approximate solutions of the original transport problem \eqref{eq:KantoDiscret}.
 	\paragraph*{Schrödinger problem.}
-	\begin{equation}
+	\begin{equation*}
 		L_C^\varepsilon(a, b) \overset{\text{def.}}{=} \min_{P \in U(a,b)} \langle P, C \rangle - \varepsilon H(P).
 		\tag{S}
 		\label{eq:S}
-	\end{equation}
+	\end{equation*}
 
 	The objective is $\varepsilon$-strongly convex, so problem \eqref{eq:S} has a unique optimal solution.
 
 	The following result justifies using \eqref{eq:S} as an approximation of \eqref{eq:KantoDiscret}.
 
-	\begin{proposition}[Convergence with $\varepsilon$]\label{prop:convergence_epsilon}
+	\begin{proposition}[Convergence with $\varepsilon$]
 		As $\varepsilon \to 0$, the unique solution $P_\varepsilon$ of \eqref{eq:S} converges to the solution of maximal entropy among all optimal solutions of the Kantorovich problem,
 		\[
 		P_\varepsilon \xrightarrow{\varepsilon \to 0} \argmin \left\{ -H(P) : P \in U(a, b), \; \langle P, C \rangle = L_C(a, b) \right\},
@@ -551,11 +554,11 @@
 
 	\paragraph*{Lagrangian discretization and stochastic gradient descent.}
 	The SW functional is convenient because 1D Wasserstein distances are easy to compute. In the particular case $m = n$ with
-	\begin{equation}
+	\begin{equation*}
 		\mu = \frac{1}{n} \sum_{i=1}^{n} \delta_{x_i}, \quad \nu = \frac{1}{n} \sum_{i=1}^{n} \delta_{y_i},
 		\tag{L}
 		\label{eq:L}
-	\end{equation}
+	\end{equation*}
 	one has \citep{rabin2011,delon2020}
 	\[
 	P_{\theta,\sharp} \mu = \frac{1}{n} \sum_{i=1}^n \delta_{\langle x_i, \theta \rangle \theta},
@@ -567,11 +570,11 @@
 	where $\sigma_\theta, \kappa_\theta \in \operatorname{Perm}(n)$ are the permutations that sort $(\langle x_i, \theta \rangle)_i$ and $(\langle y_i, \theta \rangle)_i$, respectively, in increasing order. Each Dirac has mass $1/n$, so the exact value of $\mathrm{SW}^2$ is this integral divided by $n$. We drop this factor here and in the rest of the report, since it only rescales the step $\tau$ below.
 
 	For a fixed vector $y$, the function $\mathcal{E}_\nu(x) \overset{\text{def.}}{=} \mathrm{SW}^2(\mu, \nu)$ is differentiable almost everywhere, and gradient descent on this function defines a mapping
-	\begin{equation}
+	\begin{equation*}
 	x \leftarrow x - \tau \nabla \mathcal{E}_\nu(x)
 	\tag{3}
 	\label{eq:3}
-	\end{equation}
+	\end{equation*}
 	where
 	\[
 	\nabla \mathcal{E}_\nu(x)_i = 2 \int_{\mathbb{S}^d} \langle x_i - y_{\kappa_\theta \circ \sigma_\theta^{-1}(i)}, \theta \rangle \, \theta \, d\theta,
@@ -654,11 +657,11 @@
 	In practice, sorting the projections in increasing order gives two index arrays $\sigma_t$ and $\kappa_t$.
 	At iteration $t$, we thus consider the permutations $\sigma_t, \kappa_t \in \mathrm{Perm}(n)$ that sort in increasing order the projections $(\langle x_i^{(t)}, \theta_t \rangle)_{i=1}^n$ and $(\langle y_j, \theta_t \rangle)_{j=1}^n$, respectively. These permutations therefore depend on $\theta_t$.
 	For each position $k$ in the sorted order:
-	\begin{equation}
+	\begin{equation*}
 		x_{\sigma_t(k)}^{(t)} \leftarrow x_{\sigma_t(k)}^{(t)} + \bigl(\langle y_{\kappa_t(k)}, \theta_t \rangle - \langle x_{\sigma_t(k)}^{(t)}, \theta_t \rangle\bigr) \theta_t=x^{(t)}_{\sigma_t(k)} + \langle y_{\kappa_t(k)} - x^{(t)}_{\sigma_t(k)}, \theta_t \rangle \theta_t
 		\tag{4}
 		\label{eq:4}
-	\end{equation}
+	\end{equation*}
 	This update is exactly one SGD step on $\mathcal{E}_\nu(\mu_t)=\mathcal{E}_\nu(x^{(t)})$.
 
 	Note that sampling a Gaussian vector $\mathcal{N}(0, I_3)$ and normalizing it yields a uniform distribution on $\mathbb{S}^3$. Sampling $\theta \sim \mathcal{U}(\mathbb{S}^3)$ provides a Monte Carlo approximation of the integral defining the gradient in \eqref{eq:3}:

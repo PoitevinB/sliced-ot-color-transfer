@@ -77,3 +77,7 @@ Main references:
 - G. Peyré and M. Cuturi. *Computational Optimal Transport*. Foundations and Trends in Machine Learning, 2019.
 - F. Pitié, A. C. Kokaram and R. Dahyot. *N-Dimensional Probablility Density Function Transfer and Its Application to Colour Transfer*. ICCV, 2005.
 - J. Rabin, G. Peyré, J. Delon and M. Bernot. *Wasserstein Barycenter and its Application to Texture Mixing*. SSVM, 2011.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

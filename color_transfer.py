@@ -240,7 +240,7 @@ def save_sw2_plot(iterations: list[int], values: list[float], path: Path) -> Non
     ax.set_yscale("log")
     ax.set(
         xlabel="Iteration",
-        ylabel=r"$SW^2(\mu_t, \nu)$",
+        ylabel=r"$\mathrm{SW}^2(\mu_t, \nu)$",
         title="Convergence of sliced optimal transport",
     )
     ax.grid(True, alpha=0.3)

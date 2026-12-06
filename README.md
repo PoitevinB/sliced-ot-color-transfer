@@ -38,7 +38,7 @@ Options: `--iterations N` (default 100), `--seed S` (default 0; a given seed alw
 
 ## How it works
 
-Each iteration draws a random direction θ, projects both point clouds onto it and sorts the projections. The source point of rank k then moves along θ to the projection of the target point of rank k, which solves the 1D optimal transport on that slice exactly. Repeated over random directions, this is a stochastic gradient descent on the sliced Wasserstein energy SW²(μ, ν).
+Each iteration draws a random direction θ, projects both point clouds onto it and sorts the projections. The source point of rank k then moves along θ until its projection equals that of the target point of rank k, which solves the 1D optimal transport on that slice exactly. Repeated over random directions, this is a stochastic gradient descent on the sliced Wasserstein energy SW²(μ, ν).
 
 On the sample images, SW² drops by four orders of magnitude in 100 iterations, and the RMS gap between matched projections falls below one color level within 25 iterations.
 

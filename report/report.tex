@@ -521,10 +521,10 @@
 	\begin{definition}[Sliced Wasserstein distance]
 		\[
 		\mathrm{SW}^2(\mu, \nu) \overset{\text{def.}}{=}
-		\int_{\mathbb{S}^{d}} W_2^2(P_{\theta,\sharp}\mu, P_{\theta,\sharp}\nu) \, d\theta,
+		\int_{\mathbb{S}^{d-1}} W_2^2(P_{\theta,\sharp}\mu, P_{\theta,\sharp}\nu) \, d\theta,
 		\]
-		where $\mathbb{S}^{d} = \{\theta \in \mathbb{R}^d : \|\theta\| = 1\}$ is the unit sphere of $\mathbb{R}^d$,
-		$d\theta$ is the uniform probability measure on $\mathbb{S}^{d}$,
+		where $\mathbb{S}^{d-1} = \{\theta \in \mathbb{R}^d : \|\theta\| = 1\}$ is the unit sphere of $\mathbb{R}^d$,
+		$d\theta$ is the uniform probability measure on $\mathbb{S}^{d-1}$,
 		$P_\theta(x) = \langle \theta, x \rangle$ is the projection onto the direction $\theta$,
 		and $W_2$ is the Wasserstein distance of order 2, associated with the quadratic cost.
 	\end{definition}
@@ -542,7 +542,7 @@
 	\]
 	and the computation reduces to sorting the points,
 	\[
-	\operatorname{SW}^2(\mu, \nu) = \int_{\mathbb{S}^{d}} \left( \sum_{i=1}^{n} \bigl| \langle x_{\sigma_\theta(i)} - y_{\kappa_\theta(i)}, \theta \rangle \bigr|^2 \right) d\theta,
+	\operatorname{SW}^2(\mu, \nu) = \int_{\mathbb{S}^{d-1}} \left( \sum_{i=1}^{n} \bigl| \langle x_{\sigma_\theta(i)} - y_{\kappa_\theta(i)}, \theta \rangle \bigr|^2 \right) d\theta,
 	\]
 	where $\sigma_\theta, \kappa_\theta \in \operatorname{Perm}(n)$ are the permutations that sort $(\langle x_i, \theta \rangle)_i$ and $(\langle y_i, \theta \rangle)_i$, respectively, in increasing order. Each Dirac has mass $1/n$, so the exact value of $\mathrm{SW}^2$ is this integral divided by $n$. We drop this factor here and in the rest of the report, since it only rescales the step $\tau$ below.
 
@@ -554,9 +554,9 @@
 	\end{equation*}
 	where
 	\[
-	\nabla \mathcal{E}_\nu(x)_i = 2 \int_{\mathbb{S}^d} \langle x_i - y_{\kappa_\theta \circ \sigma_\theta^{-1}(i)}, \theta \rangle \, \theta \, d\theta,
+	\nabla \mathcal{E}_\nu(x)_i = 2 \int_{\mathbb{S}^{d-1}} \langle x_i - y_{\kappa_\theta \circ \sigma_\theta^{-1}(i)}, \theta \rangle \, \theta \, d\theta,
 	\]
-	with a small enough step $\tau > 0$. In practice, the integral is replaced by a discrete sum over randomly drawn directions $\theta \in \mathbb{S}^d$, which gives a stochastic gradient descent (SGD). The flow (3) can be seen as a Lagrangian implementation of a Wasserstein gradient flow (in the sense of \S9.3, p.~149 of \citet{COTFNT}) of the function $\mu \mapsto \mathrm{SW}(\mu, \nu)^2$. In numerical experiments, this flow shows no local minimizer, so it converges to $\mu = \nu$. The benefit of the Lagrangian solver is that at convergence, when $\mu$ is close enough to $\nu$, it defines a matching between the two distributions, similar to a Monge map. This method was applied to color transfer and texture synthesis in \citep{rabin2011}, and it is related to the alternating minimization approach described in \citep{pitie2007}.
+	with a small enough step $\tau > 0$. In practice, the integral is replaced by a discrete sum over randomly drawn directions $\theta \in \mathbb{S}^{d-1}$, which gives a stochastic gradient descent (SGD). The flow (3) can be seen as a Lagrangian implementation of a Wasserstein gradient flow (in the sense of \S9.3, p.~149 of \citet{COTFNT}) of the function $\mu \mapsto \mathrm{SW}(\mu, \nu)^2$. In numerical experiments, this flow shows no local minimizer, so it converges to $\mu = \nu$. The benefit of the Lagrangian solver is that at convergence, when $\mu$ is close enough to $\nu$, it defines a matching between the two distributions, similar to a Monge map. This method was applied to color transfer and texture synthesis in \citep{rabin2011}, and it is related to the alternating minimization approach described in \citep{pitie2007}.
 
 	This Lagrangian scheme extends easily to approximate ``sliced'' barycenters of measures. Following the Fréchet definition of Wasserstein barycenters \eqref{eq:wasserstein_barycenter}, one solves
 	\[
@@ -590,7 +590,7 @@
 	\label{subsec:algo}
 
 	Our implementation follows a stochastic gradient descent approach (see §\ref{sliced ot}) on the functional \[\mathcal{E}_\nu(\mu) =
-	\operatorname{SW}^2(\mu, \nu) = \int_{\mathbb{S}^{3}} \left( \sum_{i=1}^{n} \bigl| \langle x_{\sigma_\theta(i)} - y_{\kappa_\theta(i)}, \theta \rangle \bigr|^2 \right) d\theta \mathrel{\mathop{\approx}_{\text{Monte Carlo}}} \frac{1}{T} \sum_{t=1}^T \sum_{i=1}^n \bigl| \langle x_{\sigma_{\theta_t}(i)} - y_{\kappa_{\theta_t}(i)}, \theta_t \rangle \bigr|^2 ,
+	\operatorname{SW}^2(\mu, \nu) = \int_{\mathbb{S}^{2}} \left( \sum_{i=1}^{n} \bigl| \langle x_{\sigma_\theta(i)} - y_{\kappa_\theta(i)}, \theta \rangle \bigr|^2 \right) d\theta \mathrel{\mathop{\approx}_{\text{Monte Carlo}}} \frac{1}{T} \sum_{t=1}^T \sum_{i=1}^n \bigl| \langle x_{\sigma_{\theta_t}(i)} - y_{\kappa_{\theta_t}(i)}, \theta_t \rangle \bigr|^2 ,
 	\] where $\theta_1, \dots, \theta_T$ are independent uniform directions; in the algorithm below, $\theta_t$ is the direction drawn at iteration $t$ \citep[see the slide ``Assignment with Sliced OT'']{delon2020}.
 	We denote by $x = (x_1, \dots, x_n) \in \mathbb{R}^{n \times 3}$ the pixel positions and by $\mu$ the associated measure. Similarly, for a fixed $y$, $y = (y_1, \dots, y_n) \in \mathbb{R}^{n \times 3}$ (here $m = n$) and $\nu$ is the associated measure.
 	This functional can be written either way:
@@ -603,7 +603,7 @@
 
 	\begin{algorithmic}[1]
 		\For{each iteration $t = 1, \dots, T$}
-		\State {1. Sample a direction}: $\theta_t \sim \mathcal{U}(\mathbb{S}^3)$ (obtained as $\theta_t = Z / \|Z\|$ with $Z \sim \mathcal{N}(0, I_3)$)
+		\State {1. Sample a direction}: $\theta_t \sim \mathcal{U}(\mathbb{S}^2)$ (obtained as $\theta_t = Z / \|Z\|$ with $Z \sim \mathcal{N}(0, I_3)$)
 		\State {2. Project and sort}:
 		\State \quad Compute $p_i^x = \langle x_i, \theta_t \rangle$ and $p_i^y = \langle y_i, \theta_t \rangle$ (entries of the vectors $p^x$ and $p^y$)
 		\State \quad Sort to obtain two lists $\sigma = \mathrm{argsort}(p^x)$ and $\kappa = \mathrm{argsort}(p^y)$
@@ -632,7 +632,7 @@
 	Our implementation follows a stochastic gradient descent (SGD) approach on the functional $\mathcal{E}_\nu(\mu) = \mathrm{SW}^2(\mu, \nu)$.
 	We first focus on a single iteration of the algorithm to show that it indeed performs SGD.
 	We denote by $\mu_t$ the source image after modification at iteration $t$, while $\nu$ stays fixed since it holds the target color histogram toward which we want to transport $\mu$.
-	At each iteration, we draw a direction $\theta_t \sim \mathcal{U}(\mathbb{S}^3)$.
+	At each iteration, we draw a direction $\theta_t \sim \mathcal{U}(\mathbb{S}^2)$.
 	In practice, sorting the projections in increasing order gives two index arrays $\sigma_t$ and $\kappa_t$.
 	At iteration $t$, we thus consider the permutations $\sigma_t, \kappa_t \in \mathrm{Perm}(n)$ that sort in increasing order the projections $(\langle x_i^{(t)}, \theta_t \rangle)_{i=1}^n$ and $(\langle y_j, \theta_t \rangle)_{j=1}^n$, respectively. These permutations therefore depend on $\theta_t$.
 	For each position $k$ in the sorted order:
@@ -643,9 +643,9 @@
 	\end{equation*}
 	This update is exactly one SGD step on $\mathcal{E}_\nu(\mu_t)=\mathcal{E}_\nu(x^{(t)})$.
 
-	Note that sampling a Gaussian vector $\mathcal{N}(0, I_3)$ and normalizing it yields a uniform distribution on $\mathbb{S}^3$. Sampling $\theta \sim \mathcal{U}(\mathbb{S}^3)$ provides a Monte Carlo approximation of the integral defining the gradient in \eqref{eq:3}:
+	Note that sampling a Gaussian vector $\mathcal{N}(0, I_3)$ and normalizing it yields a uniform distribution on $\mathbb{S}^2$. Sampling $\theta \sim \mathcal{U}(\mathbb{S}^2)$ provides a Monte Carlo approximation of the integral defining the gradient in \eqref{eq:3}:
 	\[
-	\nabla \mathcal{E}_\nu(x)_i = 2 \int_{\mathbb{S}^3} \langle x_i - y_{\kappa_\theta \circ \sigma_\theta^{-1}(i)}, \theta \rangle \theta \, d\theta
+	\nabla \mathcal{E}_\nu(x)_i = 2 \int_{\mathbb{S}^2} \langle x_i - y_{\kappa_\theta \circ \sigma_\theta^{-1}(i)}, \theta \rangle \theta \, d\theta
 	\approx \frac{2}{L} \sum_{\ell=1}^L \langle x_i - y_{\kappa_{\theta_\ell} \circ \sigma_{\theta_\ell}^{-1}(i)}, \theta_\ell \rangle \theta_\ell .
 	\]
 
@@ -666,7 +666,7 @@
 	which is exactly \eqref{eq:4}.
 
 	Our implementation therefore performs a stochastic gradient descent on the functional $\mathrm{SW}^2(\mu, \nu)$.
-	Each iteration is an SGD step with step size $\tau = 1/2$, using an unbiased gradient estimator obtained by Monte Carlo sampling of a uniform direction on $\mathbb{S}^3$. Since clipping to $[0,255]^3$ is the Euclidean projection onto this cube, step 4 makes it, strictly speaking, a projected SGD.
+	Each iteration is an SGD step with step size $\tau = 1/2$, using an unbiased gradient estimator obtained by Monte Carlo sampling of a uniform direction on $\mathbb{S}^2$. Since clipping to $[0,255]^3$ is the Euclidean projection onto this cube, step 4 makes it, strictly speaking, a projected SGD.
 
 	\subsection{Convergence analysis and results}
 

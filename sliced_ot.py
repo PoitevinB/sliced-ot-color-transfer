@@ -35,11 +35,11 @@ def random_directions(
 def match_by_rank(sorted_target_proj: np.ndarray, n_source: int) -> np.ndarray:
     """Return the target projection paired with each source rank.
 
-    1D optimal transport between two uniform point sets pairs the points of
-    equal rank. When both sets have the same size, the sorted target is
-    returned unchanged. Otherwise, source ranks are mapped proportionally onto
-    target ranks and the sorted target values are linearly interpolated: an
-    approximation of partial transport for images of different sizes.
+    1D optimal transport between two uniform point sets of the same size pairs
+    the points of equal rank, so the sorted target is returned unchanged.
+    Otherwise, source ranks are mapped proportionally onto target ranks and the
+    sorted target values are linearly interpolated, a simple stand-in for the
+    partial transport suggested by the exercise for images of different sizes.
 
     Args:
         sorted_target_proj: Target projections in increasing order, shape (m,).

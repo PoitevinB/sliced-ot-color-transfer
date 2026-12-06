@@ -46,7 +46,7 @@ On the sample images, SW² drops by four orders of magnitude in 100 iterations, 
   <img src="assets/sw2_convergence.png" alt="SW2 energy against iterations, log scale" width="480">
 </p>
 
-Two implementation details. Colors are clipped to [0, 255] after each step, since out-of-range values would wrap around in 8-bit; this barely affects convergence. When the images have different pixel counts, each source rank is matched to the target value at the same relative position, by linear interpolation: an approximation of partial optimal transport.
+Two implementation details. Colors are clipped to [0, 255] after each step, since out-of-range values would wrap around in 8-bit; this barely affects convergence. When the images have different pixel counts, each source rank is matched to the target value at the same relative position, by linear interpolation. This simple approximation replaces the partial optimal transport mentioned in the exercise.
 
 The [report](report/report.pdf) (in French) covers the theory behind the code: Monge and Kantorovich problems, Wasserstein distances, entropic regularization and Sinkhorn's algorithm, sliced optimal transport, and the derivation of the algorithm as a stochastic gradient descent.
 
